@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="112" fill="#059669"/>
+  <path d="M96 148h52l38 176h172l36-132H168" stroke="#FFFFFF" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="204" cy="392" r="28" fill="#FBBF24"/>
+  <circle cx="340" cy="392" r="28" fill="#FBBF24"/>
+  <rect x="232" y="96" width="148" height="72" rx="36" fill="#DC2626"/>
+  <text x="306" y="143" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-weight="800" font-size="34">ZAR%</text>
+</svg>
