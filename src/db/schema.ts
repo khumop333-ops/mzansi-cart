@@ -360,6 +360,33 @@ export const crowdsourcedSubmissions = pgTable("crowdsourced_submissions", {
 });
 
 // ---------------------------------------------------------------------------
+// 10. loyalty_cards (Shopper Rewards Card Wallet)
+// ---------------------------------------------------------------------------
+
+export const loyaltyCards = pgTable(
+  "loyalty_cards",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }),
+    guestDeviceId: text("guest_device_id"),
+    programSlug: text("program_slug").notNull(),
+    cardLabel: text("card_label").notNull(),
+    retailerName: text("retailer_name"),
+    cardNumber: text("card_number").notNull(),
+    barcodeFormat: text("barcode_format").default("CODE_128").notNull(),
+    cardPhotoDataUrl: text("card_photo_data_url"),
+    isActiveForPricing: boolean("is_active_for_pricing")
+      .default(true)
+      .notNull(),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+  },
+  (table) => [
+    index("loyalty_cards_user_id_idx").on(table.userId),
+    index("loyalty_cards_guest_device_idx").on(table.guestDeviceId),
+  ]
+);
+
+// ---------------------------------------------------------------------------
 // Drizzle Relations
 // ---------------------------------------------------------------------------
 
@@ -468,6 +495,13 @@ export const crowdsourcedSubmissionsRelations = relations(
   })
 );
 
+export const loyaltyCardsRelations = relations(loyaltyCards, ({ one }) => ({
+  user: one(users, {
+    fields: [loyaltyCards.userId],
+    references: [users.id],
+  }),
+}));
+
 // ---------------------------------------------------------------------------
 // Inferred Model Types
 // ---------------------------------------------------------------------------
@@ -491,3 +525,5 @@ export type BasketItem = typeof basketItems.$inferSelect;
 export type PriceAlert = typeof priceAlerts.$inferSelect;
 export type CrowdsourcedSubmission =
   typeof crowdsourcedSubmissions.$inferSelect;
+export type LoyaltyCardRecord = typeof loyaltyCards.$inferSelect;
+export type NewLoyaltyCardRecord = typeof loyaltyCards.$inferInsert;

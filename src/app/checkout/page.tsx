@@ -4,6 +4,8 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
+  Barcode,
+  Camera,
   Check,
   CheckCircle2,
   ClipboardCopy,
@@ -19,6 +21,7 @@ import {
 import type { StoreCheckoutPlan } from "@/lib/pricing-engine";
 import { ProductIllustration } from "@/components/product-illustration";
 import { useShopper } from "@/context/shopper-context";
+import { pricingNameToProgramSlug } from "@/lib/loyalty-scanner";
 import { cn, formatZar } from "@/lib/format";
 
 export default function CheckoutPage() {
@@ -31,6 +34,9 @@ export default function CheckoutPage() {
     toggleCheckOff,
     clearCheckedOff,
     replaceTrolley,
+    findWalletCardForProgram,
+    openTillCard,
+    openScannerModal,
   } = useShopper();
 
   const [plan, setPlan] = useState<StoreCheckoutPlan | null>(null);
@@ -374,18 +380,48 @@ export default function CheckoutPage() {
                             {storeList.itemCount === 1 ? "item" : "items"}
                           </span>
                         </div>
-                        {storeList.requiresLoyaltyCard && (
-                          <div className="inline-flex items-center gap-1 text-xs text-white/95 font-medium mt-0.5">
-                            <CreditCard className="w-3.5 h-3.5" />
-                            <span>
-                              Remember to swipe{" "}
-                              <strong>
-                                {storeList.retailer.loyaltyProgramName}
-                              </strong>{" "}
-                              at the till
-                            </span>
-                          </div>
-                        )}
+                        {storeList.requiresLoyaltyCard && (() => {
+                          const programName =
+                            storeList.retailer.loyaltyProgramName;
+                          const savedCard = programName
+                            ? findWalletCardForProgram(programName)
+                            : null;
+                          const targetSlug = programName
+                            ? pricingNameToProgramSlug(programName)
+                            : null;
+
+                          return (
+                            <div className="flex flex-wrap items-center gap-2 text-xs text-white/95 font-medium mt-1.5">
+                              <span className="inline-flex items-center gap-1">
+                                <CreditCard className="w-3.5 h-3.5" />
+                                <span>
+                                  Remember to swipe{" "}
+                                  <strong>{programName}</strong> at the till
+                                </span>
+                              </span>
+
+                              {savedCard ? (
+                                <button
+                                  type="button"
+                                  onClick={() => openTillCard(savedCard)}
+                                  className="px-3 py-1 rounded-full bg-white text-slate-950 hover:bg-slate-100 text-[11px] font-extrabold inline-flex items-center gap-1.5 shadow-xs cursor-pointer"
+                                >
+                                  <Barcode className="w-3.5 h-3.5" />
+                                  <span>Show {programName} Barcode</span>
+                                </button>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => openScannerModal(targetSlug)}
+                                  className="px-2.5 py-1 rounded-full bg-black/30 hover:bg-black/45 text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                                >
+                                  <Camera className="w-3 h-3" />
+                                  <span>+ Scan {programName} Card</span>
+                                </button>
+                              )}
+                            </div>
+                          );
+                        })()}
                       </div>
 
                       <div className="sm:text-right">

@@ -4,6 +4,8 @@ import { Providers } from "@/components/providers";
 import { TopUtilityBar } from "@/components/top-utility-bar";
 import { AvailableStoresModal } from "@/components/available-stores-modal";
 import { LoyaltyCardsDrawer } from "@/components/loyalty-cards-drawer";
+import { LoyaltyCardScannerModal } from "@/components/loyalty-card-scanner-modal";
+import { TillBarcodeDisplayModal } from "@/components/till-barcode-display-modal";
 import { BottomNav } from "@/components/bottom-nav";
 
 export const metadata: Metadata = {
@@ -35,6 +37,8 @@ export default function RootLayout({
           <TopUtilityBar />
           <AvailableStoresModal />
           <LoyaltyCardsDrawer />
+          <LoyaltyCardScannerModal />
+          <TillBarcodeDisplayModal />
           <main className="flex-1">{children}</main>
           <BottomNav />
         </Providers>
