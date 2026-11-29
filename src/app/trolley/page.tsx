@@ -37,6 +37,9 @@ export default function TrolleyPage() {
     replaceTrolley,
     clearTrolley,
     setStoresModalOpen,
+    setLoyaltyDrawerOpen,
+    openScannerModal,
+    walletCards,
   } = useShopper();
 
   const [plan, setPlan] = useState<StoreCheckoutPlan | null>(null);
@@ -200,6 +203,22 @@ export default function TrolleyPage() {
             className="px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-slate-800 text-white text-xs font-bold hover:opacity-90 cursor-pointer"
           >
             Edit Stores
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              walletCards.length > 0
+                ? setLoyaltyDrawerOpen(true)
+                : openScannerModal(null)
+            }
+            className="px-3 py-1.5 rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 text-amber-900 dark:text-amber-200 text-xs font-bold inline-flex items-center gap-1.5 hover:border-amber-500 cursor-pointer"
+          >
+            <CreditCard className="w-3.5 h-3.5" />
+            <span>
+              {walletCards.length > 0
+                ? `Wallet (${walletCards.length})`
+                : "Scan Card"}
+            </span>
           </button>
         </div>
       </section>

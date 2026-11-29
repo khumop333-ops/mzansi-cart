@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import {
+  Camera,
   ChevronDown,
   ClipboardCheck,
   CreditCard,
@@ -29,11 +30,13 @@ export function TopUtilityBar() {
   const {
     availableStores,
     activeLoyaltyCards,
+    walletCards,
     region,
     setRegion,
     totalTrolleyUnits,
     setStoresModalOpen,
     setLoyaltyDrawerOpen,
+    openScannerModal,
   } = useShopper();
 
   useEffect(() => {
@@ -97,6 +100,18 @@ export function TopUtilityBar() {
               >
                 <ClipboardCheck className="w-3.5 h-3.5" />
                 Store Lists
+              </Link>
+              <Link
+                href="/wallet"
+                className={cn(
+                  "px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1 transition-colors",
+                  pathname === "/wallet"
+                    ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+                    : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                )}
+              >
+                <CreditCard className="w-3.5 h-3.5" />
+                Card Wallet
               </Link>
               <Link
                 href="/submit"
@@ -177,15 +192,26 @@ export function TopUtilityBar() {
             <ChevronDown className="w-3.5 h-3.5 opacity-70" />
           </button>
 
-          {/* 2. Loyalty Cards Drawer Trigger */}
+          {/* 2. Loyalty Cards Wallet & Scanner Triggers */}
           <button
             type="button"
             onClick={() => setLoyaltyDrawerOpen(true)}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold shrink-0 hover:border-slate-400 transition-colors"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold shrink-0 hover:border-slate-400 transition-colors cursor-pointer"
           >
             <CreditCard className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-            <span>Loyalty ({activeLoyaltyCards.length})</span>
+            <span>
+              Cards ({walletCards.length > 0 ? `${walletCards.length} saved` : `${activeLoyaltyCards.length} active`})
+            </span>
             <ChevronDown className="w-3.5 h-3.5 opacity-70" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => openScannerModal(null)}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 text-amber-900 dark:text-amber-200 text-xs font-bold shrink-0 hover:border-amber-400 transition-colors cursor-pointer"
+          >
+            <Camera className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+            <span>Scan Card</span>
           </button>
 
           {/* 3. Province / Region Selector */}
