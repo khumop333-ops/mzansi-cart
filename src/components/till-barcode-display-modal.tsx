@@ -7,7 +7,6 @@ import {
   Copy,
   Image as ImageIcon,
   QrCode,
-  Sun,
   X,
 } from "lucide-react";
 import { useShopper } from "@/context/shopper-context";
@@ -30,14 +29,11 @@ export function TillBarcodeDisplayModal() {
   const [copied, setCopied] = useState<boolean>(false);
   const [keepAwakeWanted, setKeepAwakeWanted] = useState<boolean>(true);
   const [wakeLockActive, setWakeLockActive] = useState<boolean>(false);
-  const [wakeLockSupported, setWakeLockSupported] = useState<boolean>(false);
   const sentinelRef = useRef<WakeLockSentinelLike | null>(null);
 
   useEffect(() => {
     if (!activeTillCard) return;
-    setDisplayMode(
-      activeTillCard.barcodeFormat === "QR_CODE" ? "qr" : "1d"
-    );
+    setDisplayMode(activeTillCard.barcodeFormat === "QR_CODE" ? "qr" : "1d");
     setCopied(false);
   }, [activeTillCard]);
 
@@ -55,15 +51,15 @@ export function TillBarcodeDisplayModal() {
 
   const requestWakeLock = useCallback(async () => {
     if (typeof navigator === "undefined" || !("wakeLock" in navigator)) {
-      setWakeLockSupported(false);
       setWakeLockActive(false);
       return;
     }
-    setWakeLockSupported(true);
     try {
       const wl = (
         navigator as Navigator & {
-          wakeLock: { request: (type: "screen") => Promise<WakeLockSentinelLike> };
+          wakeLock: {
+            request: (type: "screen") => Promise<WakeLockSentinelLike>;
+          };
         }
       ).wakeLock;
       const sentinel = await wl.request("screen");
@@ -115,7 +111,7 @@ export function TillBarcodeDisplayModal() {
     try {
       await navigator.clipboard.writeText(activeTillCard.cardNumber);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2200);
+      setTimeout(() => setCopied(false), 2000);
     } catch {
       // Ignore clipboard failure
     }
@@ -123,29 +119,32 @@ export function TillBarcodeDisplayModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/90 backdrop-blur-md p-3 sm:p-5"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="till-card-title"
+      onClick={closeTillCard}
     >
-      <div className="w-full max-w-md rounded-3xl overflow-hidden shadow-2xl border border-white/15 bg-slate-900 text-white flex flex-col">
-        {/* Brand Header */}
-        <div
-          className="p-5 flex items-start justify-between gap-3 text-white"
-          style={{ backgroundColor: meta.brandColor }}
-        >
+      <div
+        className="w-full max-w-sm rounded-2xl overflow-hidden border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] flex flex-col"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Clean Header with 8px Brand Dot */}
+        <div className="px-4 py-3.5 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/25 text-[11px] font-extrabold uppercase tracking-wider mb-1">
-              <Sun className="w-3 h-3 text-amber-300" />
-              Till Display Mode
+            <div className="flex items-center gap-2">
+              <span
+                className="w-2 h-2 rounded-full shrink-0"
+                style={{ backgroundColor: meta.brandColor }}
+              />
+              <h2
+                id="till-card-title"
+                className="text-[15px] font-semibold text-zinc-900 dark:text-zinc-100 truncate"
+              >
+                {activeTillCard.cardLabel}
+              </h2>
             </div>
-            <h2
-              id="till-card-title"
-              className="text-xl font-extrabold leading-tight truncate"
-            >
-              {activeTillCard.cardLabel}
-            </h2>
-            <p className="text-xs text-white/85 truncate mt-0.5">
+            <p className="text-[12px] text-zinc-500 dark:text-zinc-400 truncate pl-4">
               {activeTillCard.retailerName || meta.retailerNames}
             </p>
           </div>
@@ -153,43 +152,43 @@ export function TillBarcodeDisplayModal() {
           <button
             type="button"
             onClick={closeTillCard}
-            className="p-2 rounded-full bg-black/25 hover:bg-black/40 text-white transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500 inline-flex items-center justify-center cursor-pointer"
             aria-label="Close till display"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4 stroke-[1.5]" />
           </button>
         </div>
 
-        {/* High-Contrast White Scan Stage (Always bright white for optical scanners) */}
-        <div className="p-5 bg-white text-slate-950 space-y-4">
-          {/* Format Switcher (1D Barcode vs QR Code vs Photo) */}
-          <div className="flex items-center justify-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+        {/* High-Contrast Pure White Optical Scan Stage */}
+        <div className="p-4 bg-white text-zinc-950 space-y-3.5">
+          {/* Format Switcher */}
+          <div className="flex items-center gap-1 bg-zinc-100 p-1 rounded-lg">
             <button
               type="button"
               onClick={() => setDisplayMode("1d")}
               className={cn(
-                "flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer",
+                "flex-1 py-1.5 px-2 rounded-md text-[12px] font-medium inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer",
                 displayMode === "1d"
-                  ? "bg-white text-slate-950 shadow-xs"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-white text-zinc-900"
+                  : "text-zinc-500 hover:text-zinc-900"
               )}
             >
-              <Barcode className="w-3.5 h-3.5" />
-              1D Barcode
+              <Barcode className="w-3.5 h-3.5 stroke-[1.5]" />
+              <span>Barcode</span>
             </button>
 
             <button
               type="button"
               onClick={() => setDisplayMode("qr")}
               className={cn(
-                "flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer",
+                "flex-1 py-1.5 px-2 rounded-md text-[12px] font-medium inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer",
                 displayMode === "qr"
-                  ? "bg-white text-slate-950 shadow-xs"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-white text-zinc-900"
+                  : "text-zinc-500 hover:text-zinc-900"
               )}
             >
-              <QrCode className="w-3.5 h-3.5" />
-              QR Code
+              <QrCode className="w-3.5 h-3.5 stroke-[1.5]" />
+              <span>QR Code</span>
             </button>
 
             {activeTillCard.cardPhotoDataUrl && (
@@ -197,26 +196,26 @@ export function TillBarcodeDisplayModal() {
                 type="button"
                 onClick={() => setDisplayMode("photo")}
                 className={cn(
-                  "flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer",
+                  "flex-1 py-1.5 px-2 rounded-md text-[12px] font-medium inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer",
                   displayMode === "photo"
-                    ? "bg-white text-slate-950 shadow-xs"
-                    : "text-slate-600 hover:text-slate-900"
+                    ? "bg-white text-zinc-900"
+                    : "text-zinc-500 hover:text-zinc-900"
                 )}
               >
-                <ImageIcon className="w-3.5 h-3.5" />
-                Card Photo
+                <ImageIcon className="w-3.5 h-3.5 stroke-[1.5]" />
+                <span>Photo</span>
               </button>
             )}
           </div>
 
-          {/* Scannable Barcode / QR / Photo Area */}
-          <div className="min-h-[176px] rounded-2xl border-2 border-slate-200 bg-white px-4 py-5 flex items-center justify-center">
+          {/* Scannable Barcode / QR Stage */}
+          <div className="min-h-[168px] rounded-xl border border-zinc-200 bg-white px-4 py-5 flex items-center justify-center">
             {displayMode === "photo" && activeTillCard.cardPhotoDataUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={activeTillCard.cardPhotoDataUrl}
                 alt={activeTillCard.cardLabel}
-                className="max-h-48 rounded-xl object-contain"
+                className="max-h-44 rounded-lg object-contain"
               />
             ) : renderedBarcode.svg ? (
               <div
@@ -229,41 +228,31 @@ export function TillBarcodeDisplayModal() {
                 dangerouslySetInnerHTML={{ __html: renderedBarcode.svg }}
               />
             ) : (
-              <p className="text-xs text-slate-500 font-medium">
-                Manual card entry — read or copy card number below at the till.
+              <p className="text-[12px] text-zinc-500">
+                Read or copy card number below at the till.
               </p>
             )}
           </div>
 
-          {/* Formatted Card Number + Copy Button */}
-          <div className="rounded-2xl bg-slate-100 px-4 py-3 flex items-center justify-between gap-3">
-            <div className="min-w-0">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                Card / Member Number
-              </div>
-              <div className="font-mono font-extrabold text-base sm:text-lg tracking-wider text-slate-950 break-all">
-                {formattedNumber}
-              </div>
-            </div>
+          {/* Card Number + Copy */}
+          <div className="rounded-xl bg-zinc-50 border border-zinc-200 px-3.5 py-2.5 flex items-center justify-between gap-3">
+            <span className="font-mono font-semibold text-[15px] tabular-nums tracking-wider text-zinc-900 break-all">
+              {formattedNumber}
+            </span>
 
             <button
               type="button"
               onClick={handleCopyNumber}
-              className={cn(
-                "px-3.5 py-2 rounded-xl text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer",
-                copied
-                  ? "bg-emerald-600 text-white"
-                  : "bg-slate-900 hover:bg-slate-800 text-white"
-              )}
+              className="h-8 px-2.5 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-100 text-zinc-900 text-[12px] font-medium inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
             >
               {copied ? (
                 <>
-                  <Check className="w-3.5 h-3.5" />
+                  <Check className="w-3.5 h-3.5 stroke-[1.75] text-[#15803D]" />
                   <span>Copied</span>
                 </>
               ) : (
                 <>
-                  <Copy className="w-3.5 h-3.5" />
+                  <Copy className="w-3.5 h-3.5 stroke-[1.5]" />
                   <span>Copy</span>
                 </>
               )}
@@ -271,41 +260,32 @@ export function TillBarcodeDisplayModal() {
           </div>
         </div>
 
-        {/* Keep Screen Awake Footer */}
-        <div className="px-5 py-3.5 bg-slate-950 flex items-center justify-between gap-3 text-xs">
+        {/* Keep Screen Awake Toggle */}
+        <div className="px-4 py-3 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3 text-[12px]">
           <button
             type="button"
             onClick={() => setKeepAwakeWanted((v) => !v)}
-            className="inline-flex items-center gap-2 text-left cursor-pointer"
+            className="inline-flex items-center gap-2 text-zinc-600 dark:text-zinc-400 cursor-pointer"
           >
             <span
               className={cn(
-                "w-9 h-5 rounded-full p-0.5 transition-colors flex items-center shrink-0",
+                "w-7 h-4 rounded-full p-0.5 transition-colors flex items-center shrink-0",
                 keepAwakeWanted && wakeLockActive
-                  ? "bg-emerald-500 justify-end"
+                  ? "bg-[#15803D] justify-end"
                   : keepAwakeWanted
-                  ? "bg-amber-500 justify-end"
-                  : "bg-slate-700 justify-start"
+                  ? "bg-zinc-900 dark:bg-zinc-200 justify-end"
+                  : "bg-zinc-300 dark:bg-zinc-700 justify-start"
               )}
             >
-              <span className="w-4 h-4 rounded-full bg-white" />
+              <span className="w-3 h-3 rounded-full bg-white dark:bg-zinc-900" />
             </span>
-            <span className="text-slate-300 font-semibold">
-              Keep Screen Awake{" "}
-              <span className="text-[11px] text-slate-400 font-normal">
-                {wakeLockActive
-                  ? "(Active)"
-                  : wakeLockSupported
-                  ? "(Paused)"
-                  : "(Turn up screen brightness at till)"}
-              </span>
-            </span>
+            <span>Keep screen awake</span>
           </button>
 
           <button
             type="button"
             onClick={closeTillCard}
-            className="px-4 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs cursor-pointer"
+            className="font-medium text-zinc-900 dark:text-zinc-100 cursor-pointer"
           >
             Done
           </button>

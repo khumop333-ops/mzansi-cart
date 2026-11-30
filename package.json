@@ -25,6 +25,7 @@
     "cheerio": "^1.0.0",
     "clsx": "^2.1.1",
     "drizzle-orm": "^0.45.4",
+    "geist": "^1.9.2",
     "inngest": "^4.27.0",
     "lucide-react": "^0.511.0",
     "next": "^15.5.29",

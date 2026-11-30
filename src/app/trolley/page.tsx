@@ -3,30 +3,22 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowLeft,
   ArrowRight,
-  Check,
-  CreditCard,
+  ChevronDown,
   Loader2,
   Minus,
   Plus,
   ShoppingBag,
-  Sparkles,
-  Store,
   Trash2,
-  Wand2,
 } from "lucide-react";
 import type { StoreCheckoutPlan } from "@/lib/pricing-engine";
-import { ProductIllustration } from "@/components/product-illustration";
 import { useShopper } from "@/context/shopper-context";
-import { DEFAULT_AVAILABLE_STORES, RETAILER_CATALOG } from "@/lib/constants";
-import { cn, formatZar } from "@/lib/format";
+import { formatZar } from "@/lib/format";
 
 export default function TrolleyPage() {
   const {
     trolley,
     availableStores,
-    setAvailableStores,
     activeLoyaltyCards,
     hydrated,
     incrementItem,
@@ -37,14 +29,12 @@ export default function TrolleyPage() {
     replaceTrolley,
     clearTrolley,
     setStoresModalOpen,
-    setLoyaltyDrawerOpen,
-    openScannerModal,
-    walletCards,
   } = useShopper();
 
   const [plan, setPlan] = useState<StoreCheckoutPlan | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [loadingSample, setLoadingSample] = useState<boolean>(false);
+  const [showComparison, setShowComparison] = useState<boolean>(false);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -111,482 +101,280 @@ export default function TrolleyPage() {
     }
   };
 
-  const selectedStoreMetas = RETAILER_CATALOG.filter((r) =>
-    availableStores.includes(r.slug)
-  );
-
-  const isShopriteBoxerOnly =
-    availableStores.length === 2 &&
-    availableStores.includes("shoprite") &&
-    availableStores.includes("boxer");
-
   return (
-    <div className="max-w-5xl mx-auto px-3 sm:px-5 py-5 pb-28 md:pb-16 space-y-5">
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline mb-1"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            Continue browsing aisles &amp; specials
-          </Link>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">
-            My Trolley &amp; Per-Item Store Chooser
+    <div className="max-w-3xl mx-auto px-4 pt-6 pb-36 md:pb-28 space-y-5">
+      {/* Compact Header */}
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-baseline gap-2.5">
+          <h1 className="text-[18px] font-semibold text-zinc-900 dark:text-zinc-100">
+            Trolley
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Choose which available store to buy each item from, or let MzansiCart
-            auto-pick the cheapest available store.
-          </p>
+          {trolley.length > 0 && (
+            <span className="text-[13px] text-zinc-500 dark:text-zinc-400 tabular-nums">
+              {trolley.length} {trolley.length === 1 ? "item" : "items"}
+            </span>
+          )}
         </div>
 
         {trolley.length > 0 && (
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={autoPickCheapestForAll}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs cursor-pointer"
+              className="h-8 px-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] hover:border-zinc-300 dark:hover:border-zinc-700 text-[12px] font-medium text-zinc-700 dark:text-zinc-300 cursor-pointer"
             >
-              <Wand2 className="w-3.5 h-3.5" />
-              Auto-Pick Cheapest Available
+              Auto-pick cheapest
             </button>
             <button
               type="button"
               onClick={clearTrolley}
-              className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 cursor-pointer"
+              className="h-8 px-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] hover:text-rose-600 text-[12px] font-medium text-zinc-500 inline-flex items-center gap-1 cursor-pointer"
+              aria-label="Clear trolley"
             >
-              <Trash2 className="w-3.5 h-3.5" />
-              Clear
+              <Trash2 className="w-3.5 h-3.5 stroke-[1.5]" />
+              <span className="hidden sm:inline">Clear</span>
             </button>
           </div>
         )}
       </div>
 
-      {/* Active Available Stores Bar */}
-      <section className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-2 flex-wrap">
-          <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-700 dark:text-slate-200">
-            <Store className="w-4 h-4 text-emerald-600" />
-            Available Stores:
-          </span>
-          {selectedStoreMetas.map((store) => (
-            <span
-              key={store.slug}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold text-white"
-              style={{ backgroundColor: store.brandColor }}
-            >
-              {store.name}
-            </span>
-          ))}
-        </div>
-
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={() =>
-              setAvailableStores(
-                isShopriteBoxerOnly
-                  ? DEFAULT_AVAILABLE_STORES
-                  : ["shoprite", "boxer"]
-              )
-            }
-            className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-emerald-500 cursor-pointer"
-          >
-            {isShopriteBoxerOnly
-              ? "Show All 6 Chains"
-              : "Test Shoprite + Boxer Only"}
-          </button>
-          <button
-            type="button"
-            onClick={() => setStoresModalOpen(true)}
-            className="px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-slate-800 text-white text-xs font-bold hover:opacity-90 cursor-pointer"
-          >
-            Edit Stores
-          </button>
-          <button
-            type="button"
-            onClick={() =>
-              walletCards.length > 0
-                ? setLoyaltyDrawerOpen(true)
-                : openScannerModal(null)
-            }
-            className="px-3 py-1.5 rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 text-amber-900 dark:text-amber-200 text-xs font-bold inline-flex items-center gap-1.5 hover:border-amber-500 cursor-pointer"
-          >
-            <CreditCard className="w-3.5 h-3.5" />
-            <span>
-              {walletCards.length > 0
-                ? `Wallet (${walletCards.length})`
-                : "Scan Card"}
-            </span>
-          </button>
-        </div>
-      </section>
-
       {/* Empty State */}
       {trolley.length === 0 ? (
-        <div className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-10 text-center space-y-4">
-          <div className="w-14 h-14 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
-            <ShoppingBag className="w-7 h-7" />
-          </div>
-          <div>
-            <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
+        <div className="rounded-xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 p-10 text-center space-y-4">
+          <ShoppingBag className="w-6 h-6 stroke-[1.5] text-zinc-400 mx-auto" />
+          <div className="space-y-1">
+            <h2 className="text-[15px] font-medium text-zinc-900 dark:text-zinc-100">
               Your trolley is empty
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto mt-1">
-              Add specials from the supermarket aisles, or load our sample
-              Shoprite + Boxer month-end trolley to test per-item store splitting
-              right away.
+            <p className="text-[13px] text-zinc-500 dark:text-zinc-400">
+              Add groceries to compare prices per store.
             </p>
           </div>
-          <div className="flex flex-wrap items-center justify-center gap-2.5">
+          <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
             <Link
               href="/"
-              className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs"
+              className="h-9 px-4 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-[13px] font-medium inline-flex items-center"
             >
-              Browse Specials &amp; Aisles
+              Browse Specials
             </Link>
             <button
               type="button"
               onClick={handleLoadSampleTrolley}
               disabled={loadingSample}
-              className="px-5 py-2.5 rounded-xl border border-emerald-500 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              className="h-9 px-4 rounded-lg border border-zinc-200 dark:border-zinc-800 text-[13px] font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 inline-flex items-center gap-1.5 cursor-pointer"
             >
-              {loadingSample ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              ) : (
-                <Sparkles className="w-3.5 h-3.5" />
+              {loadingSample && (
+                <Loader2 className="w-3.5 h-3.5 stroke-[1.5] animate-spin" />
               )}
-              Load Sample Shoprite + Boxer Trolley
+              <span>Load sample list</span>
             </button>
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
-          {/* Left 2 Columns: Per-Item Store Assignment Cards */}
-          <div className="lg:col-span-2 space-y-3">
-            {loading && !plan && (
-              <div className="p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-center gap-2 text-xs text-slate-500">
-                <Loader2 className="w-4 h-4 animate-spin text-emerald-600" />
-                <span>Calculating best store prices across your trolley...</span>
-              </div>
-            )}
+        <div className="space-y-4">
+          {loading && !plan && (
+            <div className="p-8 rounded-xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 flex items-center justify-center gap-2 text-[13px] text-zinc-500">
+              <Loader2 className="w-4 h-4 stroke-[1.5] animate-spin" />
+              <span>Updating prices...</span>
+            </div>
+          )}
 
-            {plan?.assignedItems.map((assigned) => {
-              const rawItem = trolley.find(
-                (t) => t.productId === assigned.product.id
-              );
-              const isManualChoice = Boolean(rawItem?.selectedRetailerSlug);
+          {/* Clean Per-Item Rows with Compact Inline Store Selector Pill */}
+          {plan && (
+            <div className="rounded-xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 divide-y divide-zinc-100 dark:divide-zinc-800">
+              {plan.assignedItems.map((assigned) => {
+                const rawItem = trolley.find(
+                  (t) => t.productId === assigned.product.id
+                );
+                const selectValue =
+                  rawItem?.selectedRetailerSlug ?? assigned.chosenRetailer.slug;
 
-              return (
-                <article
-                  key={assigned.product.id}
-                  className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-3 shadow-2xs"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-start gap-3 min-w-0">
-                      <ProductIllustration
-                        imageUrl={assigned.product.imageUrl}
-                        aisleSlug={assigned.product.aisleSlug}
-                        brand={assigned.product.brand}
-                        packSize={assigned.product.packSize}
-                        size="sm"
-                      />
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-[10px] font-bold text-slate-600 dark:text-slate-300">
-                            {assigned.product.aisleName}
-                          </span>
-                          {assigned.isSpecial && (
-                            <span className="px-2 py-0.5 rounded-md bg-rose-100 dark:bg-rose-950/70 text-[10px] font-extrabold text-rose-700 dark:text-rose-300">
-                              {assigned.promoApplied ?? "SPECIAL"}
-                            </span>
-                          )}
-                        </div>
-                        <Link
-                          href={`/product/${assigned.product.id}`}
-                          className="font-bold text-sm text-slate-900 dark:text-white hover:text-emerald-600 block mt-1"
-                        >
-                          {assigned.product.canonicalName}
-                        </Link>
-                        <div className="text-xs text-slate-500 dark:text-slate-400">
-                          {assigned.product.packSize} •{" "}
-                          {formatZar(assigned.unitPriceCents)} each
-                        </div>
+                return (
+                  <div
+                    key={assigned.product.id}
+                    className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  >
+                    {/* Left: Product Name + Pack Size */}
+                    <div className="min-w-0 flex-1">
+                      <Link
+                        href={`/product/${assigned.product.id}`}
+                        className="text-[15px] font-medium text-zinc-900 dark:text-zinc-100 hover:text-[#15803D] dark:hover:text-emerald-400 leading-snug block truncate"
+                      >
+                        {assigned.product.canonicalName}
+                      </Link>
+                      <div className="mt-0.5 flex items-center gap-2 text-[13px] text-zinc-500 dark:text-zinc-400 tabular-nums">
+                        <span>{assigned.product.packSize}</span>
+                        <span>·</span>
+                        <span className="font-medium text-zinc-700 dark:text-zinc-300">
+                          {formatZar(assigned.lineTotalCents)}
+                        </span>
                       </div>
                     </div>
 
-                    {/* Quantity Stepper & Line Price */}
-                    <div className="flex flex-col items-end gap-1.5 shrink-0">
-                      <div className="text-base font-extrabold text-slate-900 dark:text-white">
-                        {formatZar(assigned.lineTotalCents)}
+                    {/* Right: Inline Store Selector Pill + Compact Stepper */}
+                    <div className="flex items-center justify-between sm:justify-end gap-2.5 shrink-0">
+                      {/* Compact Inline Store Picker Pill (e.g. Boxer · R48.00 ▾) */}
+                      <div className="relative inline-flex items-center">
+                        <span
+                          className="w-2 h-2 rounded-full absolute left-2.5 pointer-events-none"
+                          style={{
+                            backgroundColor: assigned.chosenRetailer.brandColor,
+                          }}
+                        />
+                        <select
+                          value={selectValue}
+                          onChange={(e) => {
+                            const nextSlug = e.target.value;
+                            setItemStoreChoice(
+                              assigned.product.id,
+                              nextSlug === "__auto__" ? null : nextSlug
+                            );
+                          }}
+                          aria-label={`Choose store for ${assigned.product.canonicalName}`}
+                          className="h-8 pl-6 pr-7 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 text-[12px] font-medium text-zinc-800 dark:text-zinc-200 tabular-nums appearance-none focus:outline-none focus:border-zinc-400 cursor-pointer"
+                        >
+                          {assigned.availableOptions.map((opt) => (
+                            <option
+                              key={opt.retailer.slug}
+                              value={opt.retailer.slug}
+                            >
+                              {opt.retailer.name} ·{" "}
+                              {formatZar(opt.lineTotalCents)}
+                              {opt.isCheapest ? " (Lowest)" : ""}
+                            </option>
+                          ))}
+                        </select>
+                        <ChevronDown className="w-3.5 h-3.5 stroke-[1.5] text-zinc-400 absolute right-2 pointer-events-none" />
                       </div>
-                      <div className="flex items-center gap-1">
+
+                      {/* Quantity Stepper */}
+                      <div className="inline-flex items-center h-8 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-0.5 tabular-nums">
                         <button
                           type="button"
                           onClick={() => decrementItem(assigned.product.id)}
-                          className="w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-700 flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800"
+                          className="w-7 h-7 rounded-md hover:bg-white dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 inline-flex items-center justify-center cursor-pointer"
                           aria-label="Decrease quantity"
                         >
-                          <Minus className="w-3.5 h-3.5" />
+                          <Minus className="w-3.5 h-3.5 stroke-[1.5]" />
                         </button>
-                        <span className="w-7 text-center text-xs font-extrabold">
+                        <span className="w-6 text-center text-[13px] font-semibold text-zinc-900 dark:text-zinc-100">
                           {assigned.quantity}
                         </span>
                         <button
                           type="button"
                           onClick={() => incrementItem(assigned.product.id)}
-                          className="w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-700 flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800"
+                          className="w-7 h-7 rounded-md hover:bg-white dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 inline-flex items-center justify-center cursor-pointer"
                           aria-label="Increase quantity"
                         >
-                          <Plus className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => removeFromTrolley(assigned.product.id)}
-                          className="w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 flex items-center justify-center ml-1"
-                          aria-label="Remove item"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Plus className="w-3.5 h-3.5 stroke-[1.5]" />
                         </button>
                       </div>
+
+                      <button
+                        type="button"
+                        onClick={() => removeFromTrolley(assigned.product.id)}
+                        className="w-7 h-7 rounded-md text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 inline-flex items-center justify-center cursor-pointer"
+                        aria-label="Remove item"
+                      >
+                        <Trash2 className="w-3.5 h-3.5 stroke-[1.5]" />
+                      </button>
                     </div>
                   </div>
+                );
+              })}
+            </div>
+          )}
 
-                  {/* Store Chooser Pills Across User's Available Stores */}
-                  <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80">
-                    <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 mb-2">
-                      <span>
-                        Buy this item from:{" "}
-                        <strong className="text-slate-800 dark:text-slate-200">
-                          {assigned.chosenRetailer.name}
-                        </strong>{" "}
-                        {isManualChoice ? "(Your pick)" : "(Auto-cheapest)"}
-                      </span>
-                      {isManualChoice && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setItemStoreChoice(assigned.product.id, null)
-                          }
-                          className="text-emerald-600 dark:text-emerald-400 font-semibold hover:underline"
-                        >
-                          Reset to Auto
-                        </button>
-                      )}
-                    </div>
+          {/* Unstocked Notice */}
+          {plan && plan.unfulfilledItems.length > 0 && (
+            <div className="rounded-xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 px-4 py-3 flex items-center justify-between gap-3 text-[12px] text-zinc-600 dark:text-zinc-400">
+              <span>
+                {plan.unfulfilledItems.length} item(s) unavailable in your
+                selected stores.
+              </span>
+              <button
+                type="button"
+                onClick={() => setStoresModalOpen(true)}
+                className="font-medium text-zinc-900 dark:text-zinc-100 underline underline-offset-4 cursor-pointer shrink-0"
+              >
+                Edit stores
+              </button>
+            </div>
+          )}
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {assigned.availableOptions.map((opt) => {
-                        return (
-                          <button
-                            key={opt.retailer.slug}
-                            type="button"
-                            onClick={() =>
-                              setItemStoreChoice(
-                                assigned.product.id,
-                                opt.retailer.slug
-                              )
-                            }
-                            className={cn(
-                              "flex items-center justify-between gap-2 p-2.5 rounded-xl border text-left transition-all cursor-pointer",
-                              opt.isSelected
-                                ? "border-emerald-600 bg-emerald-50/80 dark:bg-emerald-950/40 ring-1 ring-emerald-500/50"
-                                : "border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700"
-                            )}
-                          >
-                            <div className="flex items-center gap-2 min-w-0">
-                              <span
-                                className="w-5 h-5 rounded-md flex items-center justify-center text-white text-[10px] font-extrabold shrink-0"
-                                style={{
-                                  backgroundColor: opt.retailer.brandColor,
-                                }}
-                              >
-                                {opt.isSelected ? (
-                                  <Check className="w-3 h-3 stroke-[3]" />
-                                ) : (
-                                  opt.retailer.name.slice(0, 1)
-                                )}
-                              </span>
-                              <div className="min-w-0">
-                                <div className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1">
-                                  <span className="truncate">
-                                    {opt.retailer.name}
-                                  </span>
-                                  {opt.isCheapest && (
-                                    <span className="px-1 py-0.2 rounded bg-emerald-600 text-white text-[9px] font-extrabold">
-                                      LOWEST
-                                    </span>
-                                  )}
-                                </div>
-                                <div className="text-[10px] text-slate-500 dark:text-slate-400 flex items-center gap-1 truncate">
-                                  {opt.usedLoyaltyCard && (
-                                    <CreditCard className="w-2.5 h-2.5 text-amber-600 shrink-0" />
-                                  )}
-                                  <span>
-                                    {opt.appliedPromo ?? "Regular shelf price"}
-                                  </span>
-                                </div>
-                              </div>
-                            </div>
+          {/* Subtle Progressive Disclosure Store Breakdown / Single-Store Check */}
+          {plan && plan.singleStoreTotals.length > 0 && (
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={() => setShowComparison((v) => !v)}
+                className="text-[12px] text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 underline underline-offset-4 decoration-zinc-300 dark:decoration-zinc-700 cursor-pointer"
+              >
+                {showComparison
+                  ? "Hide single-store comparison"
+                  : `Compare single-store totals (${plan.storeLists.length} stores active)`}
+              </button>
 
-                            <div className="text-right shrink-0">
-                              <div className="text-xs font-extrabold text-slate-900 dark:text-white">
-                                {formatZar(opt.lineTotalCents)}
-                              </div>
-                              {opt.diffVsCheapestCents > 0 ? (
-                                <div className="text-[10px] text-slate-400">
-                                  +{formatZar(opt.diffVsCheapestCents)}
-                                </div>
-                              ) : (
-                                <div className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
-                                  Best price
-                                </div>
-                              )}
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
-
-            {plan && plan.unfulfilledItems.length > 0 && (
-              <div className="rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 p-4 text-xs text-amber-900 dark:text-amber-200">
-                <strong>Note:</strong> {plan.unfulfilledItems.length} item(s) in
-                your trolley are not stocked at your currently selected stores (
-                {plan.unfulfilledItems.map((u) => u.canonicalName).join(", ")}).
-                Click <strong>Edit Stores</strong> to enable more retailers.
-              </div>
-            )}
-          </div>
-
-          {/* Right Column: Trolley Split Summary & Single-Store Comparison */}
-          {plan && (
-            <aside className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4 shadow-sm lg:sticky lg:top-28">
-              <div>
-                <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-                  Trolley Breakdown
-                </span>
-                <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
-                  {plan.storeLists.length}{" "}
-                  {plan.storeLists.length === 1 ? "Store" : "Stores"} Selected
-                </h2>
-              </div>
-
-              {/* Per-Store Mini Subtotals */}
-              <div className="space-y-2">
-                {plan.storeLists.map((list) => (
-                  <div
-                    key={list.retailer.slug}
-                    className="flex items-center justify-between text-xs p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800"
-                  >
-                    <div className="flex items-center gap-2">
-                      <span
-                        className="w-2.5 h-2.5 rounded-full"
-                        style={{ backgroundColor: list.retailer.brandColor }}
-                      />
-                      <span className="font-bold text-slate-800 dark:text-slate-100">
-                        {list.retailer.name}
-                      </span>
-                      <span className="text-slate-400">
-                        ({list.itemCount}{" "}
-                        {list.itemCount === 1 ? "item" : "items"})
-                      </span>
-                    </div>
-                    <span className="font-extrabold text-slate-900 dark:text-white">
-                      {formatZar(list.subtotalCents)}
-                    </span>
-                  </div>
-                ))}
-              </div>
-
-              {/* Grand Total & Specials Savings */}
-              <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-1.5">
-                <div className="flex items-center justify-between text-xs text-slate-500">
-                  <span>Regular Shelf Total</span>
-                  <span className="line-through">
-                    {formatZar(plan.assignedTrolleyRegularTotalCents)}
-                  </span>
-                </div>
-                {plan.assignedTrolleySavingsVsRegularCents > 0 && (
-                  <div className="flex items-center justify-between text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                    <span>Specials &amp; Loyalty Savings</span>
-                    <span>
-                      -{formatZar(plan.assignedTrolleySavingsVsRegularCents)}
-                    </span>
-                  </div>
-                )}
-                <div className="flex items-center justify-between pt-1">
-                  <span className="text-sm font-bold text-slate-900 dark:text-white">
-                    Assigned Trolley Total
-                  </span>
-                  <span className="text-xl font-extrabold text-slate-900 dark:text-white">
-                    {formatZar(plan.assignedTrolleyTotalCents)}
-                  </span>
-                </div>
-              </div>
-
-              {plan.extraSavingsIfOptimalCents > 0 && (
-                <button
-                  type="button"
-                  onClick={autoPickCheapestForAll}
-                  className="w-full p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-left text-xs text-amber-900 dark:text-amber-200 cursor-pointer hover:bg-amber-100/70"
-                >
-                  <strong>Tip:</strong> Save an extra{" "}
-                  <strong>{formatZar(plan.extraSavingsIfOptimalCents)}</strong>{" "}
-                  by tapping here to auto-pick the cheapest available store on
-                  every item.
-                </button>
-              )}
-
-              {/* Single-Store Comparison Across Available Stores */}
-              {plan.singleStoreTotals.length > 0 && (
-                <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                    Single-Store Comparison (Available Stores)
-                  </div>
-                  {plan.singleStoreTotals.slice(0, 4).map((single) => (
+              {showComparison && (
+                <div className="mt-2.5 rounded-xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 p-3.5 space-y-2 text-[12px] tabular-nums">
+                  {plan.singleStoreTotals.slice(0, 5).map((single) => (
                     <div
                       key={single.retailer.slug}
-                      className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-300"
+                      className="flex items-center justify-between text-zinc-600 dark:text-zinc-400"
                     >
-                      <span className="truncate">
-                        All at <strong>{single.retailer.name}</strong>
+                      <span className="inline-flex items-center gap-2">
+                        <span
+                          className="w-2 h-2 rounded-full"
+                          style={{ backgroundColor: single.retailer.brandColor }}
+                        />
+                        <span>All at {single.retailer.name}</span>
                         {!single.canFulfillAll && (
-                          <span className="text-[10px] text-amber-600 ml-1">
+                          <span className="text-[11px] text-zinc-400">
                             ({single.coveredItemsCount}/
-                            {single.coveredItemsCount + single.missingItemsCount}{" "}
-                            stocked)
+                            {single.coveredItemsCount + single.missingItemsCount})
                           </span>
                         )}
                       </span>
-                      <span className="font-semibold shrink-0">
+                      <span className="font-medium text-zinc-900 dark:text-zinc-100">
                         {formatZar(single.totalCents)}
                       </span>
                     </div>
                   ))}
-                  {plan.savingsVsBestSingleStoreCents > 0 && (
-                    <p className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
-                      Splitting stores saves an extra{" "}
-                      {formatZar(plan.savingsVsBestSingleStoreCents)} vs buying
-                      everything at one store!
-                    </p>
-                  )}
                 </div>
               )}
-
-              <Link
-                href="/checkout"
-                className="w-full py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-md transition-colors"
-              >
-                <span>Proceed to Checkout / Store Lists</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            </aside>
+            </div>
           )}
+        </div>
+      )}
+
+      {/* Sticky Minimal Bottom Summary Bar */}
+      {plan && trolley.length > 0 && (
+        <div className="fixed bottom-14 md:bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-[#09090B]/95 backdrop-blur-md border-t border-zinc-200 dark:border-zinc-800">
+          <div className="max-w-3xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+            <div className="tabular-nums">
+              <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                Total ({plan.storeLists.length}{" "}
+                {plan.storeLists.length === 1 ? "store" : "stores"})
+                {plan.assignedTrolleySavingsVsRegularCents > 0 && (
+                  <span className="text-[#15803D] dark:text-emerald-400 ml-1.5">
+                    · Save{" "}
+                    {formatZar(plan.assignedTrolleySavingsVsRegularCents)}
+                  </span>
+                )}
+              </div>
+              <div className="text-[18px] font-semibold text-zinc-900 dark:text-zinc-100 leading-tight">
+                {formatZar(plan.assignedTrolleyTotalCents)}
+              </div>
+            </div>
+
+            <Link
+              href="/checkout"
+              className="h-10 px-4 rounded-lg bg-[#15803D] hover:bg-emerald-800 text-white text-[13px] font-medium inline-flex items-center gap-1.5 transition-colors shrink-0"
+            >
+              <span>View Store Lists</span>
+              <ArrowRight className="w-4 h-4 stroke-[1.5]" />
+            </Link>
+          </div>
         </div>
       )}
     </div>

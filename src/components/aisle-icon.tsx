@@ -1,6 +1,5 @@
 import React from "react";
 import {
-  BadgePercent,
   Candy,
   Croissant,
   Droplets,
@@ -8,7 +7,8 @@ import {
   Flame,
   Layers,
   Milk,
-  Sparkles,
+  Percent,
+  SprayCan,
   Utensils,
   Wheat,
   Wine,
@@ -21,33 +21,34 @@ export function AisleIcon({
   iconKey: string;
   className?: string;
 }) {
+  const stroke = 1.5;
   switch (iconKey) {
     case "percent":
-      return <BadgePercent className={className} />;
+      return <Percent className={className} strokeWidth={stroke} />;
     case "candy":
-      return <Candy className={className} />;
+      return <Candy className={className} strokeWidth={stroke} />;
     case "sparkles":
-      return <Sparkles className={className} />;
+      return <SprayCan className={className} strokeWidth={stroke} />;
     case "droplets":
-      return <Droplets className={className} />;
+      return <Droplets className={className} strokeWidth={stroke} />;
     case "drumstick":
-      return <Drumstick className={className} />;
+      return <Drumstick className={className} strokeWidth={stroke} />;
     case "croissant":
-      return <Croissant className={className} />;
+      return <Croissant className={className} strokeWidth={stroke} />;
     case "wheat":
-      return <Wheat className={className} />;
+      return <Wheat className={className} strokeWidth={stroke} />;
     case "flame":
     case "flame-oil":
-      return <Flame className={className} />;
+      return <Flame className={className} strokeWidth={stroke} />;
     case "utensils":
-      return <Utensils className={className} />;
+      return <Utensils className={className} strokeWidth={stroke} />;
     case "milk":
-      return <Milk className={className} />;
+      return <Milk className={className} strokeWidth={stroke} />;
     case "wine":
-      return <Wine className={className} />;
+      return <Wine className={className} strokeWidth={stroke} />;
     case "layers":
-      return <Layers className={className} />;
+      return <Layers className={className} strokeWidth={stroke} />;
     default:
-      return <BadgePercent className={className} />;
+      return <Percent className={className} strokeWidth={stroke} />;
   }
 }
