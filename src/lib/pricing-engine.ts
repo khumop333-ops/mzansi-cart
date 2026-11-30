@@ -818,13 +818,13 @@ export function formatStoreListsForWhatsApp(
   lines.push(`Total: ${formatZar(plan.assignedTrolleyTotalCents)}`);
   if (plan.assignedTrolleySavingsVsRegularCents > 0) {
     lines.push(
-      `✨ Specials Savings: ${formatZar(
+      `Saved on specials: ${formatZar(
         plan.assignedTrolleySavingsVsRegularCents
       )}`
     );
   }
   if (options.shareUrl) {
-    lines.push(`🔗 View interactive trolley: ${options.shareUrl}`);
+    lines.push(`View list: ${options.shareUrl}`);
   }
 
   const text = lines.join("\n").trim();

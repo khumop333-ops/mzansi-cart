@@ -4,10 +4,10 @@ import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  BadgePercent,
   ClipboardCheck,
+  CreditCard,
+  Percent,
   PlusCircle,
-  ShieldCheck,
   ShoppingCart,
 } from "lucide-react";
 import { useShopper } from "@/context/shopper-context";
@@ -21,7 +21,7 @@ export function BottomNav() {
     {
       href: "/",
       label: "Specials",
-      icon: BadgePercent,
+      icon: Percent,
       active: pathname === "/",
     },
     {
@@ -33,9 +33,15 @@ export function BottomNav() {
     },
     {
       href: "/checkout",
-      label: "Store Lists",
+      label: "Lists",
       icon: ClipboardCheck,
       active: pathname === "/checkout",
+    },
+    {
+      href: "/wallet",
+      label: "Wallet",
+      icon: CreditCard,
+      active: pathname === "/wallet",
     },
     {
       href: "/submit",
@@ -43,20 +49,14 @@ export function BottomNav() {
       icon: PlusCircle,
       active: pathname === "/submit",
     },
-    {
-      href: "/admin",
-      label: "Admin",
-      icon: ShieldCheck,
-      active: pathname === "/admin",
-    },
   ];
 
   return (
     <nav
       aria-label="Mobile bottom navigation"
-      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 pb-[env(safe-area-inset-bottom)]"
+      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-[#09090B]/95 backdrop-blur-md border-t border-zinc-200 dark:border-zinc-800 pb-[env(safe-area-inset-bottom)]"
     >
-      <div className="max-w-md mx-auto grid grid-cols-5 px-1 py-1.5">
+      <div className="max-w-md mx-auto grid grid-cols-5 px-2 py-1.5">
         {items.map((item) => {
           const Icon = item.icon;
           return (
@@ -64,16 +64,16 @@ export function BottomNav() {
               key={item.href}
               href={item.href}
               className={cn(
-                "relative flex flex-col items-center justify-center py-1 rounded-xl text-[11px] font-semibold transition-colors",
+                "relative flex flex-col items-center justify-center py-1 rounded-lg text-[11px] font-medium transition-colors",
                 item.active
-                  ? "text-emerald-600 dark:text-emerald-400"
-                  : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
+                  ? "text-zinc-900 dark:text-zinc-100"
+                  : "text-zinc-400 dark:text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300"
               )}
             >
               <div className="relative">
-                <Icon className="w-5 h-5" />
+                <Icon className="w-4 h-4 stroke-[1.5]" />
                 {typeof item.badge === "number" && item.badge > 0 && (
-                  <span className="absolute -top-1.5 -right-2.5 min-w-[17px] h-[17px] px-1 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold flex items-center justify-center">
+                  <span className="absolute -top-1.5 -right-2.5 min-w-[15px] h-[15px] px-1 rounded-full bg-[#15803D] text-white text-[9px] font-semibold tabular-nums flex items-center justify-center">
                     {item.badge}
                   </span>
                 )}

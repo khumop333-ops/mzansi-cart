@@ -26,10 +26,12 @@ declare global {
 async function initEmbeddedPostgres(): Promise<PgliteDatabase<typeof schema>> {
   const migrationsFolder = path.join(process.cwd(), "drizzle");
   const isTest = Boolean(process.env.VITEST);
+  const isServerless = Boolean(process.env.VERCEL);
 
   let client: PGlite;
-  if (isTest) {
+  if (isTest || isServerless) {
     client = new PGlite();
+    await client.waitReady;
   } else {
     const dataDir = path.join(process.cwd(), ".local", "pgdata");
     try {

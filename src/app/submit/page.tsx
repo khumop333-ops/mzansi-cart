@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   Loader2,
   ShieldCheck,
-  Sparkles,
   Upload,
 } from "lucide-react";
 import { AISLE_DEFINITIONS, RETAILER_CATALOG } from "@/lib/constants";
@@ -112,17 +111,11 @@ export default function SubmitPricePage() {
   return (
     <div className="max-w-2xl mx-auto px-3 sm:px-5 py-6 pb-28 md:pb-16 space-y-5">
       <div>
-        <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-[11px] font-extrabold uppercase tracking-wider mb-1.5">
-          <Sparkles className="w-3.5 h-3.5" />
-          Community Price Watch
-        </div>
-        <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">
-          Spotted an In-Store Special or Shelf Price?
+        <h1 className="text-[18px] font-semibold text-zinc-900 dark:text-zinc-100">
+          Submit a Shelf Price
         </h1>
-        <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-          Submit a shelf-tag or till-slip special from your local Shoprite,
-          Boxer, Checkers, Pick n Pay, Woolworths, or SPAR to help fellow Mzansi
-          shoppers save.
+        <p className="text-[13px] text-zinc-500 dark:text-zinc-400 mt-0.5">
+          Share an in-store special or shelf tag for verification.
         </p>
       </div>
 

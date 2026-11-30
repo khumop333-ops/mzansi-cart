@@ -7,6 +7,21 @@ import { useShopper } from "@/context/shopper-context";
 import { AISLE_DEFINITIONS } from "@/lib/constants";
 import { cn } from "@/lib/format";
 
+const CONCISE_AISLE_LABELS: Record<string, string> = {
+  "all-specials": "All Specials",
+  "sweets-snacks": "Sweets",
+  cleaning: "Cleaning",
+  toiletries: "Toiletries",
+  "poultry-meat": "Meat & Poultry",
+  bakery: "Bakery",
+  "pantry-staples": "Rice & Pantry",
+  "cooking-oils": "Oils",
+  "spices-condiments": "Spices",
+  "dairy-eggs": "Dairy",
+  "liquor-beverages": "Drinks & Liquor",
+  "combo-deals": "Combos",
+};
+
 export function AisleIconStrip({
   activeAisle,
   onSelectAisle,
@@ -29,15 +44,18 @@ export function AisleIconStrip({
 
   return (
     <>
-      <div className="bg-white dark:bg-slate-900 border-b border-slate-200/80 dark:border-slate-800/80">
-        <div className="max-w-5xl mx-auto px-3 sm:px-5 py-2.5">
+      <div className="bg-white dark:bg-[#09090B] border-b border-zinc-200 dark:border-zinc-800">
+        <div className="max-w-5xl mx-auto px-4">
           <div
             role="tablist"
             aria-label="Supermarket aisles"
-            className="flex items-center gap-2 overflow-x-auto no-scrollbar"
+            className="flex items-center gap-1 overflow-x-auto no-scrollbar py-2"
           >
             {AISLE_DEFINITIONS.map((aisle) => {
               const isSelected = activeAisle === aisle.slug;
+              const label =
+                CONCISE_AISLE_LABELS[aisle.slug] ?? aisle.shortLabel;
+
               return (
                 <button
                   key={aisle.slug}
@@ -48,37 +66,27 @@ export function AisleIconStrip({
                     handleAisleClick(aisle.slug, aisle.isAgeRestricted)
                   }
                   className={cn(
-                    "group flex flex-col items-center justify-center min-w-[78px] sm:min-w-[86px] px-2.5 py-2 rounded-2xl border text-center transition-all shrink-0",
+                    "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-medium whitespace-nowrap transition-colors shrink-0 cursor-pointer",
                     isSelected
-                      ? "bg-emerald-600 text-white border-emerald-600 shadow-sm"
-                      : "bg-slate-50/90 dark:bg-slate-950/60 text-slate-700 dark:text-slate-300 border-slate-200/80 dark:border-slate-800 hover:border-emerald-400 dark:hover:border-emerald-600"
+                      ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
+                      : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100/80 dark:hover:bg-zinc-900"
                   )}
                 >
-                  <div
+                  <AisleIcon
+                    iconKey={aisle.iconKey}
                     className={cn(
-                      "w-8 h-8 rounded-xl flex items-center justify-center mb-1 transition-colors relative",
+                      "w-4 h-4 shrink-0",
                       isSelected
-                        ? "bg-white/20 text-white"
-                        : "bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-2xs"
+                        ? "text-current"
+                        : "text-zinc-400 dark:text-zinc-500"
                     )}
-                  >
-                    <AisleIcon iconKey={aisle.iconKey} className="w-4 h-4" />
-                    {aisle.isAgeRestricted && (
-                      <span
-                        className={cn(
-                          "absolute -top-1 -right-1.5 px-1 rounded text-[9px] font-extrabold leading-tight",
-                          isSelected
-                            ? "bg-amber-400 text-slate-950"
-                            : "bg-rose-600 text-white"
-                        )}
-                      >
-                        18+
-                      </span>
-                    )}
-                  </div>
-                  <span className="text-[11px] font-semibold leading-tight whitespace-nowrap">
-                    {aisle.shortLabel}
-                  </span>
+                  />
+                  <span>{label}</span>
+                  {aisle.isAgeRestricted && (
+                    <span className="text-[10px] opacity-65 tabular-nums">
+                      18+
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -89,32 +97,28 @@ export function AisleIconStrip({
       {/* 18+ Liquor Verification Gate Modal */}
       {pendingLiquorSlug && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-xs p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-sm rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl text-center">
-            <div className="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto mb-3">
-              <ShieldAlert className="w-6 h-6" />
+          <div className="w-full max-w-sm rounded-2xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 p-5 space-y-4">
+            <div className="flex items-center gap-2.5 text-zinc-900 dark:text-zinc-100">
+              <ShieldAlert className="w-5 h-5 stroke-[1.5] text-zinc-500 shrink-0" />
+              <h3 className="text-[15px] font-semibold">
+                Age Verification (18+)
+              </h3>
             </div>
-            <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-rose-600 text-white mb-2">
-              18+ Age Verification
-            </span>
-            <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-              Liquor &amp; Alcohol Specials
-            </h3>
-            <p className="text-xs text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">
-              Under South African Liquor Act regulations, alcohol promotions are
-              strictly not for persons under the age of 18. Confirm you are 18
-              years or older to browse LiquorShop, TOPS, and Boxer Liquors deals.
+            <p className="text-[13px] text-zinc-600 dark:text-zinc-400 leading-relaxed">
+              Alcohol promotions are restricted to persons 18 years or older
+              under the South African Liquor Act.
             </p>
-            <div className="mt-5 grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-2 gap-2 pt-1">
               <button
                 type="button"
                 onClick={() => setPendingLiquorSlug(null)}
-                className="py-2.5 px-4 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                className="py-2 px-3 rounded-lg border border-zinc-200 dark:border-zinc-800 text-[13px] font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 cursor-pointer"
               >
-                Under 18 / Back
+                Cancel
               </button>
               <button
                 type="button"
@@ -123,9 +127,9 @@ export function AisleIconStrip({
                   onSelectAisle(pendingLiquorSlug);
                   setPendingLiquorSlug(null);
                 }}
-                className="py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs"
+                className="py-2 px-3 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-[13px] font-medium cursor-pointer"
               >
-                I am 18 or older
+                Confirm 18+
               </button>
             </div>
           </div>

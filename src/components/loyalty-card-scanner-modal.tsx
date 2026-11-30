@@ -9,8 +9,6 @@ import {
   ImagePlus,
   Keyboard,
   Loader2,
-  Sparkles,
-  Tag,
   X,
 } from "lucide-react";
 import { useShopper } from "@/context/shopper-context";
@@ -474,29 +472,28 @@ export function LoyaltyCardScannerModal() {
       aria-modal="true"
       aria-labelledby="scanner-modal-title"
     >
-      <div className="w-full max-w-lg max-h-[92vh] rounded-t-3xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden">
+      <div className="w-full max-w-lg max-h-[92vh] rounded-t-2xl sm:rounded-2xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+        <div className="px-4 py-3.5 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3">
           <div>
             <h2
               id="scanner-modal-title"
-              className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-2"
+              className="text-[15px] font-semibold text-zinc-900 dark:text-zinc-100"
             >
-              <Tag className="w-5 h-5 text-emerald-600" />
-              Add Loyalty / Rewards Card
+              Add Rewards Card
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Scan barcode, upload a card screenshot, or type your number
+            <p className="text-[12px] text-zinc-500 dark:text-zinc-400">
+              Scan barcode, upload photo, or enter number
             </p>
           </div>
 
           <button
             type="button"
             onClick={closeScannerModal}
-            className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 cursor-pointer"
+            className="w-8 h-8 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500 inline-flex items-center justify-center cursor-pointer"
             aria-label="Close scanner modal"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4 stroke-[1.5]" />
           </button>
         </div>
 
@@ -658,10 +655,9 @@ export function LoyaltyCardScannerModal() {
                 <button
                   type="button"
                   onClick={handleFillSampleCard}
-                  className="inline-flex items-center gap-1 font-bold text-emerald-600 dark:text-emerald-400 hover:underline shrink-0 cursor-pointer"
+                  className="font-medium text-zinc-700 dark:text-zinc-300 underline underline-offset-4 shrink-0 cursor-pointer"
                 >
-                  <Sparkles className="w-3.5 h-3.5" />
-                  Try Sample Card
+                  Use sample card
                 </button>
               </div>
             </div>

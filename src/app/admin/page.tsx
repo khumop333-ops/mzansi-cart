@@ -3,8 +3,8 @@
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  Bot,
   Check,
+  Cpu,
   FileScan,
   Loader2,
   Play,
@@ -148,10 +148,10 @@ export default function AdminModerationPage() {
       </div>
 
       {/* Background Pipeline Runners */}
-      <section className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-3 shadow-2xs">
-        <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
-          <Bot className="w-4 h-4 text-emerald-600" />
-          Inngest Scraping &amp; Multimodal Pamphlet OCR Workers
+      <section className="rounded-xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 p-4 space-y-3">
+        <div className="flex items-center gap-2 text-[12px] font-medium text-zinc-500 dark:text-zinc-400">
+          <Cpu className="w-4 h-4 stroke-[1.5]" />
+          <span>Ingestion &amp; leaflet OCR workers</span>
         </div>
         <div className="flex flex-wrap gap-2">
           <button
