@@ -51,7 +51,11 @@ export function TopUtilityBar() {
             href="/"
             className="inline-flex items-center gap-2 text-zinc-900 dark:text-zinc-100 shrink-0"
           >
-            <ShoppingBag className="w-4 h-4 stroke-[1.5] text-[#15803D] dark:text-emerald-500" />
+            <img
+              src="/logo.jpg"
+              alt="MzansiCart"
+              className="w-6 h-6 rounded-md object-cover"
+            />
             <span className="text-[15px] font-semibold tracking-tight">
               MzansiCart
             </span>
