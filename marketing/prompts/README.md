@@ -72,6 +72,8 @@ Middle: A 3-row animated price comparison table for [INSERT ITEM, e.g., 2kg Jung
 Bottom CTA: "Check your full list on Mzansi Cart."
 ```
 
+**Status in this repo:** run — template in `marketing/video/mzansi-weekly-specials/` with `data-composition-variables` for `item` / three prices (winner + savings computed automatically). Passes `hyperframes check`. Demo renders: `renders/weekly-specials-ricoffy.mp4` (defaults) and `renders/weekly-specials-maize.mp4` (override via `--variables`). Swap command: see `marketing/video/README.md`.
+
 ---
 
 ## Data guard (read before rendering)

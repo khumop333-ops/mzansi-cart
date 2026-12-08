@@ -5,7 +5,20 @@ Vertical (1080×1920, 30fps) promo videos built with [HyperFrames](https://githu
 | Project | Video | Status |
 |---------|-------|--------|
 | `mzansi-cart-promo/` | 15s launch promo (Prompt 2) — hook → price comparison → R247 payoff → CTA | ✅ rendered: `mzansi-cart-promo/renders/mzansi-cart-promo-15s.mp4` (local only) |
-| *(next)* weekly-specials template | 8s recurring deals ad (Prompt 3) | not started |
+| `mzansi-weekly-specials/` | 8s recurring deals ad (Prompt 3) — banner → 3-store price table → savings → CTA | ✅ rendered: `renders/weekly-specials-ricoffy.mp4` + `renders/weekly-specials-maize.mp4` (variable override demo) |
+
+## Weekly Specials template — swapping the item
+
+The composition declares four variables (`item`, `shoprite`, `picknpay`, `boxer`); the winner row,
+BEST PRICE tag and `SAVE R…` pill are computed from them at load. Render any week's deal with:
+
+```bash
+cd mzansi-weekly-specials
+npx hyperframes render -o renders/this-week.mp4 -f 30 \
+  --variables '{"item":"Ace Super Maize Meal 10kg","shoprite":104.99,"picknpay":114.99,"boxer":99.99}'
+```
+
+Re-check prices in-app before every render (seed example: Ricoffy 750g — R99.99 / R109.99 / R96.99 → Boxer, save R13.00).
 
 ## Working on a composition
 

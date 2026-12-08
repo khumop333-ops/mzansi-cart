@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="./assets/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "Geist";
+        src: url("./assets/fonts/Geist-Regular.woff2") format("woff2");
+        font-weight: 400;
+        font-display: block;
+      }
+      @font-face {
+        font-family: "Geist";
+        src: url("./assets/fonts/Geist-Medium.woff2") format("woff2");
+        font-weight: 500;
+        font-display: block;
+      }
+      @font-face {
+        font-family: "Geist";
+        src: url("./assets/fonts/Geist-SemiBold.woff2") format("woff2");
+        font-weight: 600;
+        font-display: block;
+      }
+      @font-face {
+        font-family: "Geist";
+        src: url("./assets/fonts/Geist-Bold.woff2") format("woff2");
+        font-weight: 700;
+        font-display: block;
+      }
+      @font-face {
+        font-family: "Geist";
+        src: url("./assets/fonts/Geist-Black.woff2") format("woff2");
+        font-weight: 900;
+        font-display: block;
+      }
+
+      :root {
+        --ink: #0f172a;
+        --muted: #64748b;
+        --emerald: #059669;
+        --emerald-bright: #10b981;
+        --emerald-wash: #ecfdf5;
+        --line: #e2e8f0;
+        --paper: #f8fafc;
+        --font: "Geist", "Open Sans", sans-serif;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--paper);
+      }
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        font-family: var(--font);
+        -webkit-font-smoothing: antialiased;
+      }
+      .clip {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+      }
+      /* Safe band: all reading text in y 290-840, blocks width <=696 (right edge <=888). */
+      .stage {
+        position: absolute;
+        top: 290px;
+        left: 0;
+        width: 1080px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .deco {
+        position: absolute;
+        pointer-events: none;
+      }
+
+      #banner {
+        width: 690px;
+        background: var(--emerald);
+        border-radius: 18px;
+        padding: 14px 20px;
+        text-align: center;
+        transform-origin: 50% 50%;
+      }
+      #banner-text {
+        font-size: 32px;
+        font-weight: 900;
+        letter-spacing: 0.03em;
+        color: #ffffff;
+        text-transform: uppercase;
+      }
+
+      #card {
+        width: 690px;
+        margin-top: 10px;
+        background: #ffffff;
+        border: 2px solid var(--line);
+        border-radius: 32px;
+        padding: 18px 24px;
+        box-shadow: 0 30px 70px rgba(15, 23, 42, 0.12);
+        opacity: 0;
+      }
+      #item-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: 12px;
+        border-bottom: 2px solid var(--line);
+      }
+      #item-name {
+        font-size: 40px;
+        font-weight: 900;
+        letter-spacing: -0.02em;
+        color: var(--ink);
+        padding-right: 12px;
+      }
+      #save-pill {
+        font-size: 28px;
+        font-weight: 900;
+        color: #ffffff;
+        background: var(--emerald);
+        border-radius: 999px;
+        padding: 8px 18px;
+        white-space: nowrap;
+        transform-origin: 50% 50%;
+      }
+      .store-row {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 13px 4px;
+        border-bottom: 2px solid var(--line);
+        opacity: 0;
+      }
+      .store-row:last-child {
+        border-bottom: none;
+      }
+      .store-name {
+        position: relative;
+        z-index: 1;
+        font-size: 34px;
+        font-weight: 700;
+        color: var(--ink);
+      }
+      .store-price {
+        position: relative;
+        z-index: 1;
+        font-size: 38px;
+        font-weight: 800;
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+      }
+      .row-hl {
+        position: absolute;
+        inset: 4px 0;
+        background: var(--emerald-wash);
+        border: 3px solid var(--emerald);
+        border-radius: 16px;
+        opacity: 0;
+        z-index: 0;
+      }
+      .best-tag {
+        position: relative;
+        z-index: 1;
+        font-size: 28px;
+        font-weight: 900;
+        letter-spacing: 0.04em;
+        color: #ffffff;
+        background: var(--emerald);
+        border-radius: 10px;
+        padding: 6px 14px;
+        margin-left: auto;
+        margin-right: 20px;
+        transform-origin: 50% 50%;
+        display: none;
+      }
+
+      #cta {
+        margin-top: 10px;
+        background: var(--emerald);
+        color: #ffffff;
+        font-size: 34px;
+        font-weight: 800;
+        padding: 16px 44px;
+        border-radius: 999px;
+        box-shadow: 0 18px 44px rgba(5, 150, 105, 0.4);
+        transform-origin: 50% 50%;
+        opacity: 0;
+      }
+
+      #deco-tag {
+        bottom: 90px;
+        left: 50%;
+        margin-left: -300px;
+        opacity: 0.35;
+      }
+      #deco-check {
+        bottom: 640px;
+        left: 120px;
+        opacity: 0.3;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="8"
+      data-width="1080"
+      data-height="1920"
+      data-composition-variables='[{"id":"item","type":"string","label":"Item","default":"Nescafé Ricoffy 750g"},{"id":"shoprite","type":"number","label":"Shoprite price","default":99.99},{"id":"picknpay","type":"number","label":"Pick n Pay price","default":109.99},{"id":"boxer","type":"number","label":"Boxer price","default":96.99}]'
+    >
+      <div id="scene" class="clip" data-start="0" data-duration="8" data-track-index="0">
+        <div class="stage">
+          <div id="banner">
+            <span id="banner-text">This week&rsquo;s cheapest basket</span>
+          </div>
+
+          <div id="card">
+            <div id="item-row">
+              <div id="item-name">Nescafé Ricoffy 750g</div>
+              <div id="save-pill">SAVE R0.00</div>
+            </div>
+            <div class="store-row" id="row-shoprite">
+              <div class="store-name">Shoprite</div>
+              <div class="best-tag">BEST PRICE</div>
+              <div class="store-price" id="price-shoprite">R0.00</div>
+            </div>
+            <div class="store-row" id="row-picknpay">
+              <div class="store-name">Pick n Pay</div>
+              <div class="best-tag">BEST PRICE</div>
+              <div class="store-price" id="price-picknpay">R0.00</div>
+            </div>
+            <div class="store-row" id="row-boxer">
+              <div class="store-name">Boxer</div>
+              <div class="best-tag">BEST PRICE</div>
+              <div class="store-price" id="price-boxer">R0.00</div>
+            </div>
+          </div>
+
+          <div id="cta">Check your full list on Mzansi Cart.</div>
+        </div>
+
+        <svg id="deco-check" class="deco" width="300" height="300" viewBox="0 0 300 300" fill="none">
+          <circle cx="150" cy="150" r="130" stroke="#059669" stroke-width="16" fill="none" />
+          <path
+            d="M95 155l42 42 78-88"
+            stroke="#059669"
+            stroke-width="22"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            fill="none"
+          />
+        </svg>
+        <svg id="deco-tag" class="deco" width="600" height="540" viewBox="0 0 600 540" fill="none">
+          <path
+            d="M225 35h195a50 50 0 0 1 50 50v195a70 70 0 0 1-20 50L365 395a70 70 0 0 1-99 0L85 280a70 70 0 0 1 0-99L225 35z"
+            stroke="#059669"
+            stroke-width="22"
+            fill="none"
+          />
+          <circle cx="375" cy="135" r="38" stroke="#059669" stroke-width="22" fill="none" />
+          <path d="M150 460h300" stroke="#059669" stroke-width="20" stroke-linecap="round" />
+        </svg>
+      </div>
+    </div>
+
+    <script>
+      /* ----- Variable-driven values (swap per week via --variables) ----- */
+      const vars =
+        (window.__hyperframes && window.__hyperframes.getVariables &&
+          window.__hyperframes.getVariables()) ||
+        {};
+      const itemText = vars.item || "Nescafé Ricoffy 750g";
+      const priceOf = function (key, fallback) {
+        const raw = vars[key];
+        const n = typeof raw === "number" ? raw : parseFloat(raw);
+        return Number.isFinite(n) ? n : fallback;
+      };
+      const prices = {
+        shoprite: priceOf("shoprite", 99.99),
+        picknpay: priceOf("picknpay", 109.99),
+        boxer: priceOf("boxer", 96.99),
+      };
+
+      document.getElementById("item-name").textContent = itemText;
+
+      const keys = ["shoprite", "picknpay", "boxer"];
+      const values = keys.map(function (k) {
+        return prices[k];
+      });
+      const min = Math.min.apply(null, values);
+      const max = Math.max.apply(null, values);
+      const winner = keys[values.indexOf(min)];
+
+      document.getElementById("save-pill").textContent =
+        "SAVE R" + (max - min).toFixed(2);
+
+      /* Winner row: highlight overlay + BEST PRICE tag (authored hidden). */
+      const winnerRow = document.getElementById("row-" + winner);
+      const hl = document.createElement("div");
+      hl.className = "row-hl";
+      hl.id = "row-hl";
+      winnerRow.insertBefore(hl, winnerRow.firstChild);
+      const winnerTag = winnerRow.querySelector(".best-tag");
+      winnerTag.style.display = "inline-block";
+
+      /* ----- Timeline (8s, 30fps) ----- */
+      const tl = gsap.timeline({ paused: true });
+
+      /* Banner is on screen at frame 0 (thumbnail), settles with a small punch. */
+      tl.fromTo(
+        "#banner",
+        { scale: 1.07 },
+        { scale: 1, duration: 0.4, ease: "power3.out" },
+        0.1
+      );
+
+      /* Card + item header in. */
+      tl.fromTo(
+        "#card",
+        { opacity: 0, y: 50 },
+        { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" },
+        0.55
+      );
+
+      /* Store rows slide in, then prices count and settle. */
+      keys.forEach(function (k, i) {
+        const at = 1.0 + i * 0.3;
+        tl.fromTo(
+          "#row-" + k,
+          { opacity: 0, x: -46 },
+          { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" },
+          at
+        );
+        const el = document.getElementById("price-" + k);
+        const state = { v: 0 };
+        tl.to(
+          state,
+          {
+            v: prices[k],
+            duration: 0.75,
+            ease: "power2.out",
+            onUpdate: function () {
+              el.textContent = "R" + state.v.toFixed(2);
+            },
+          },
+          1.9 + i * 0.15
+        );
+      });
+
+      /* Winner: highlight, BEST PRICE tag, savings pill. */
+      tl.to("#row-hl", { opacity: 1, duration: 0.3, ease: "power2.out" }, 3.4);
+      tl.fromTo(
+        winnerTag,
+        { scale: 0 },
+        { scale: 1, duration: 0.35, ease: "back.out(2.5)" },
+        3.6
+      );
+      tl.fromTo(
+        "#save-pill",
+        { scale: 0 },
+        { scale: 1, duration: 0.4, ease: "back.out(2.2)" },
+        3.9
+      );
+
+      /* CTA closes the film (2.8s on screen, ends with the last frame). */
+      tl.fromTo(
+        "#cta",
+        { opacity: 0, y: 30 },
+        { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" },
+        5.2
+      );
+      tl.to(
+        "#cta",
+        { scale: 1.05, duration: 0.45, repeat: 3, yoyo: true, ease: "sine.inOut" },
+        5.9
+      );
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
