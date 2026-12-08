@@ -54,6 +54,8 @@ Scene Breakdown:
 Render the final output to MP4 and ensure all text stays inside safe margins for TikTok/Reels UI overlays.
 ```
 
+**Status in this repo:** run — composition in `marketing/video/mzansi-cart-promo/` (passes `hyperframes check`: safe zones, contrast, readability), rendered to `marketing/video/mzansi-cart-promo/renders/mzansi-cart-promo-15s.mp4` (gitignored). The payoff scene uses the data-guard figure **"Save up to R247 on one monthly trolley"** with an on-screen *example basket* label instead of an unverified "R180+" — see the data guard below.
+
 ---
 
 ## Prompt 3 — Reusable "Weekly Specials" Ad (HyperFrames)
