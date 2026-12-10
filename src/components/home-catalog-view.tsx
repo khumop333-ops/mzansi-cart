@@ -3,25 +3,22 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Loader2, Search, X } from "lucide-react";
-import type { FlyerSpecial } from "@/db/schema";
 import type {
   CatalogSortMode,
   RankedProductDeal,
-  RetailerInfo,
 } from "@/lib/pricing-engine";
+import { VerifiedCatalogues } from "@/components/verified-catalogues";
 import { AisleIconStrip } from "@/components/aisle-icon-strip";
 import { ProductCard } from "@/components/product-card";
 import { ProductDetailDrawer } from "@/components/product-detail-drawer";
 import { useShopper } from "@/context/shopper-context";
 import { AISLE_DEFINITIONS } from "@/lib/constants";
-import { cn, formatSpecialExpiry } from "@/lib/format";
+import { cn } from "@/lib/format";
 
 export function HomeCatalogView({
   initialDeals,
-  initialFlyers,
 }: {
   initialDeals: RankedProductDeal[];
-  initialFlyers: (FlyerSpecial & { retailer: RetailerInfo })[];
 }) {
   const {
     availableStores,
@@ -41,7 +38,6 @@ export function HomeCatalogView({
   const [deals, setDeals] = useState<RankedProductDeal[]>(initialDeals);
   const [loading, setLoading] = useState<boolean>(false);
   const [inspectedDealId, setInspectedDealId] = useState<string | null>(null);
-  const [showFlyers, setShowFlyers] = useState<boolean>(false);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -110,12 +106,6 @@ export function HomeCatalogView({
     [inspectedDealId, visibleDeals]
   );
 
-  const visibleFlyers = useMemo(
-    () =>
-      initialFlyers.filter((f) => availableStores.includes(f.retailer.slug)),
-    [initialFlyers, availableStores]
-  );
-
   const currentAisleMeta =
     AISLE_DEFINITIONS.find((a) => a.slug === activeAisle) ??
     AISLE_DEFINITIONS[0]!;
@@ -177,17 +167,6 @@ export function HomeCatalogView({
             {loading && (
               <Loader2 className="w-3.5 h-3.5 stroke-[1.5] animate-spin text-zinc-400" />
             )}
-            {visibleFlyers.length > 0 && activeAisle === "all-specials" && (
-              <button
-                type="button"
-                onClick={() => setShowFlyers((v) => !v)}
-                className="hidden sm:inline-flex items-center text-[12px] text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200 ml-2 underline underline-offset-4 decoration-zinc-300 dark:decoration-zinc-700 cursor-pointer"
-              >
-                {showFlyers
-                  ? "Hide catalogues"
-                  : `${visibleFlyers.length} catalogues`}
-              </button>
-            )}
           </div>
 
           {/* Specials Only Switch */}
@@ -212,44 +191,16 @@ export function HomeCatalogView({
           </button>
         </div>
 
-        {/* Optional Progressive Disclosure Weekly Catalogues Row */}
-        {showFlyers && visibleFlyers.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-            {visibleFlyers.map((flyer) => {
-              const exp = formatSpecialExpiry(flyer.validUntil);
-              return (
-                <div
-                  key={flyer.id}
-                  className="px-3 py-2.5 rounded-xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 text-[12px]"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 font-medium text-zinc-900 dark:text-zinc-100">
-                      <span
-                        className="w-2 h-2 rounded-full"
-                        style={{ backgroundColor: flyer.retailer.brandColor }}
-                      />
-                      {flyer.retailer.name}
-                    </span>
-                    {exp && (
-                      <span className="text-[11px] text-zinc-400 tabular-nums">
-                        {exp.label}
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-zinc-500 dark:text-zinc-400 truncate mt-1">
-                    {flyer.title}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-        )}
+        <VerifiedCatalogues region={region} stores={availableStores} aisle={activeAisle} query={debouncedQuery} />
+        <p className="text-xs text-amber-700 dark:text-amber-400" role="note">
+          The comparison grid below may include example or unverified prices. Confirm prices with the store before shopping.
+        </p>
 
         {/* Scannable Product Grid (12px Card Gaps) */}
         {visibleDeals.length === 0 ? (
           <div className="rounded-xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 p-8 text-center space-y-3">
             <p className="text-[14px] font-medium text-zinc-900 dark:text-zinc-100">
-              No matching items in selected stores
+              No matching comparison items in selected stores
             </p>
             <div className="flex items-center justify-center gap-2">
               <button
