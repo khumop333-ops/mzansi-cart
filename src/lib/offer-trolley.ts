@@ -15,7 +15,7 @@ export function offerToTrolleyLine(item: { productId: string; quantity: number; 
     brand: offer?.retailerName ?? "", packSize: offer ? "complete combo" : "Unavailable", unitQuantity: 1,
     unitType: "ea", aisleId: 0, aisleSlug: "combo-deals", aisleName: "Combos", imageUrl: "", isCombo: true,
   };
-  const active = offer && meta && offer.regions.includes(region) && isOfferActive(offer, now);
+  const active = offer && meta && region === "Gauteng" && offer.regions.includes(region) && isOfferActive(offer, now);
   const retailer = meta ? { id: RETAILER_CATALOG.indexOf(meta) + 1, slug: meta.slug, name: meta.name, brandColor: meta.brandColor, loyaltyProgramName: meta.loyaltyProgramName } : null;
   return {
     product, quantity: item.quantity, selectedRetailerSlug: item.selectedRetailerSlug,

@@ -13,6 +13,14 @@ describe("dated combo trolley", () => {
     expect(plan.storeLists[0].items[0].name).toContain("eggs");
     expect(formatStoreListsForWhatsApp(plan).text).toContain("Smart Shopper online offer");
   });
+  it("adds a catalogue multibuy to the right store list at the full bundle price", () => {
+    const item = { productId: offerProductId("woolworths-everyday-pasta-gp-2026"), quantity: 2, selectedRetailerSlug: "woolworths" };
+    const plan = buildStoreCheckoutPlan([offerToTrolleyLine(item, "Gauteng", now)], ["woolworths"], []);
+    expect(plan.assignedTrolleyTotalCents).toBe(11000);
+    expect(plan.storeLists[0].retailer.slug).toBe("woolworths");
+    expect(plan.storeLists[0].items[0].promoApplied).toContain("Any 3 for R55");
+    expect(buildStoreCheckoutPlan([offerToTrolleyLine(item, "Western Cape", now)], ["woolworths"], []).unfulfilledItems).toHaveLength(1);
+  });
   it("excludes expired, wrong-region, unknown and unselected-store offers", () => {
     const item = { productId: offerProductId("woolworths-easy-wok-gp-2026"), quantity: 1 };
     for (const line of [offerToTrolleyLine(item, "Gauteng", new Date("2026-12-20T22:00:00Z")), offerToTrolleyLine(item, "Western Cape", now), offerToTrolleyLine({ productId: "legacy-id", quantity: 1 }, "Gauteng", now)]) {
@@ -21,6 +29,16 @@ describe("dated combo trolley", () => {
       expect(plan.unfulfilledItems).toHaveLength(1);
     }
     expect(buildStoreCheckoutPlan([offerToTrolleyLine(item, "Gauteng", now)], ["spar"], []).unfulfilledItems).toHaveLength(1);
+  });
+  it("checks added Pick n Pay and Game bundles through the store list", () => {
+    const lines = [
+      offerToTrolleyLine({ productId: offerProductId("pnp-weekly-veg-basket-2026"), quantity: 1 }, "Gauteng", now),
+      offerToTrolleyLine({ productId: offerProductId("game-more-jungle-oats-2026"), quantity: 2 }, "Gauteng", now),
+    ];
+    const plan = buildStoreCheckoutPlan(lines, ["pick-n-pay", "game"], []);
+    expect(plan.assignedTrolleyTotalCents).toBe(40000);
+    expect(formatStoreListsForWhatsApp(plan).text).toContain("Jungle oats");
+    expect(formatStoreListsForWhatsApp(plan).text).toContain("potatoes");
   });
   it("every offer has a positive bundle price matching its display", () => {
     for (const offer of verifiedOffers) {
