@@ -337,9 +337,12 @@ export async function computeTrolleyCheckout(input: {
   whatsappUrl: string;
 }> {
   const { offerToTrolleyLine } = await import("@/lib/offer-trolley");
+  const { comparisonToTrolleyLine } = await import("@/lib/comparison-trolley");
   const lines: TrolleyLineInput[] = input.items.map((item) =>
     (() => {
-      const line = offerToTrolleyLine(item, input.region ?? "Gauteng", new Date());
+      const line = item.productId.startsWith("compare:")
+        ? comparisonToTrolleyLine(item, input.region ?? "Gauteng", new Date())
+        : offerToTrolleyLine(item, input.region ?? "Gauteng", new Date());
       return input.availableRetailerSlugs.length ? line : { ...line, storePrices: [] };
     })()
   );
