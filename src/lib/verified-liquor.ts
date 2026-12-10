@@ -23,7 +23,6 @@ const pnpTerms = "Smart Shopper price at participating Gauteng Pick n Pay liquor
 const shopriteRows: Array<[string, string, number, string?]> = [
   ["tanqueray", "Tanqueray London Dry Gin 750ml", 26999, "tanqueray-london-dry-750"],
   ["wild-africa", "Wild Africa Original cream liqueur 750ml", 12999, "wild-africa-original-750"],
-  ["three-ships", "Three Ships Select Whisky 750ml", 17999],
   ["jameson", "Jameson Triple Distilled Irish Whiskey 750ml", 34999],
   ["jameson-reserve", "Jameson Select Reserve Irish Whiskey 750ml", 47999],
   ["chivas", "Chivas Regal 12-Year-Old Blended Scotch Whisky 750ml", 34999],
