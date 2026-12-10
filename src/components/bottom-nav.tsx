@@ -43,12 +43,6 @@ export function BottomNav() {
       icon: CreditCard,
       active: pathname === "/wallet",
     },
-    {
-      href: "/submit",
-      label: "Submit",
-      icon: PlusCircle,
-      active: pathname === "/submit",
-    },
   ];
 
   return (
@@ -56,7 +50,7 @@ export function BottomNav() {
       aria-label="Mobile bottom navigation"
       className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-[#09090B]/95 backdrop-blur-md border-t border-zinc-200 dark:border-zinc-800 pb-[env(safe-area-inset-bottom)]"
     >
-      <div className="max-w-md mx-auto grid grid-cols-5 px-2 py-1.5">
+      <div className="max-w-md mx-auto grid grid-cols-4 px-2 py-1.5">
         {items.map((item) => {
           const Icon = item.icon;
           return (

@@ -23,24 +23,26 @@ export default function CheckoutPage() {
     trolley,
     availableStores,
     activeLoyaltyCards,
+    region,
     hydrated,
     checkedOffKeys,
     toggleCheckOff,
     clearCheckedOff,
-    replaceTrolley,
     findWalletCardForProgram,
     openTillCard,
     openScannerModal,
   } = useShopper();
 
+  const [refreshTick, setRefreshTick] = useState(0);
+  useEffect(() => { const timer = setInterval(() => setRefreshTick(v => v + 1), 60_000); return () => clearInterval(timer); }, []);
   const [plan, setPlan] = useState<StoreCheckoutPlan | null>(null);
   const [whatsappText, setWhatsappText] = useState<string>("");
   const [whatsappUrl, setWhatsappUrl] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
+  const [calculationError, setCalculationError] = useState(false);
 
   const [copiedList, setCopiedList] = useState<boolean>(false);
-  const [savingLink, setSavingLink] = useState<boolean>(false);
-  const [copiedShareLink, setCopiedShareLink] = useState<boolean>(false);
+
 
   useEffect(() => {
     if (!hydrated) return;
@@ -51,6 +53,8 @@ export default function CheckoutPage() {
 
     const controller = new AbortController();
     setLoading(true);
+    setCalculationError(false);
+    setPlan(null);
 
     fetch("/api/trolley/checkout", {
       method: "POST",
@@ -59,6 +63,7 @@ export default function CheckoutPage() {
         items: trolley,
         availableRetailerSlugs: availableStores,
         activeLoyaltyCards,
+        region,
       }),
       signal: controller.signal,
     })
@@ -77,6 +82,7 @@ export default function CheckoutPage() {
       .catch((err) => {
         if (err?.name !== "AbortError") {
           console.error("Checkout plan failed", err);
+          setCalculationError(true);
         }
       })
       .finally(() => {
@@ -86,7 +92,7 @@ export default function CheckoutPage() {
       });
 
     return () => controller.abort();
-  }, [hydrated, trolley, availableStores, activeLoyaltyCards]);
+  }, [hydrated, trolley, availableStores, activeLoyaltyCards, region, refreshTick]);
 
   const handleCopyFullList = async () => {
     if (!whatsappText) return;
@@ -99,50 +105,6 @@ export default function CheckoutPage() {
     }
   };
 
-  const handleSaveShareableLink = async () => {
-    if (trolley.length === 0) return;
-    setSavingLink(true);
-    try {
-      const res = await fetch("/api/baskets", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: "MzansiCart List",
-          availableRetailerSlugs: availableStores,
-          items: trolley,
-        }),
-      });
-      if (res.ok) {
-        const data = (await res.json()) as { shareToken: string };
-        const fullUrl = `${window.location.origin}/shared/${data.shareToken}`;
-        await navigator.clipboard.writeText(fullUrl).catch(() => undefined);
-        setCopiedShareLink(true);
-        setTimeout(() => setCopiedShareLink(false), 2400);
-      }
-    } finally {
-      setSavingLink(false);
-    }
-  };
-
-  const handleLoadSample = async () => {
-    setLoading(true);
-    try {
-      const res = await fetch("/api/baskets/month-end-mzansi");
-      if (res.ok) {
-        const data = (await res.json()) as {
-          basket: { availableRetailerSlugs: string[] };
-          rawItems: {
-            productId: string;
-            quantity: number;
-            selectedRetailerSlug: string | null;
-          }[];
-        };
-        replaceTrolley(data.rawItems, data.basket.availableRetailerSlugs);
-      }
-    } finally {
-      setLoading(false);
-    }
-  };
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-6 pb-28 md:pb-16 space-y-5">
@@ -173,6 +135,8 @@ export default function CheckoutPage() {
         )}
       </div>
 
+      {calculationError && trolley.length > 0 && <p role="alert" className="rounded-xl border border-amber-300 p-4 text-sm">Could not update the list. Please check your connection and reload; no total is available.</p>}
+
       {/* Empty State */}
       {trolley.length === 0 ? (
         <div className="rounded-xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 p-10 text-center space-y-4">
@@ -192,13 +156,7 @@ export default function CheckoutPage() {
             >
               Browse Specials
             </Link>
-            <button
-              type="button"
-              onClick={handleLoadSample}
-              className="h-9 px-4 rounded-lg border border-zinc-200 dark:border-zinc-800 text-[13px] font-medium text-zinc-700 dark:text-zinc-300 cursor-pointer"
-            >
-              Load sample list
-            </button>
+
           </div>
         </div>
       ) : loading && !plan ? (
@@ -209,6 +167,7 @@ export default function CheckoutPage() {
       ) : (
         plan && (
           <>
+            {plan.unfulfilledItems.length > 0 && <p className="rounded-lg border border-amber-300 p-3 text-sm">{plan.unfulfilledItems.length} item(s) unavailable or expired and excluded from these totals. Manage them in your trolley.</p>}
             {/* Printable Receipt-Style Store Cards */}
             <div className="space-y-4">
               {plan.storeLists.map((storeList) => {
@@ -315,6 +274,7 @@ export default function CheckoutPage() {
                                     ({item.packSize})
                                   </span>
                                 </span>
+                                {item.promoApplied && <p className="mt-1 text-xs text-zinc-500">{item.promoApplied}</p>}
                               </div>
                             </div>
 
@@ -335,12 +295,13 @@ export default function CheckoutPage() {
               })}
             </div>
 
+            <p className="text-xs text-zinc-500">Prices are estimates based on dated offers, subject to conditions and availability. Confirm at the retailer.</p>
             {/* Quiet Receipt Total + Utility Actions */}
             <div className="rounded-xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 p-4 space-y-4">
               <div className="flex items-baseline justify-between gap-3 tabular-nums">
                 <div>
                   <span className="text-[14px] font-medium text-zinc-700 dark:text-zinc-300">
-                    Combined Total
+                    Estimated total
                   </span>
                   {plan.assignedTrolleySavingsVsRegularCents > 0 && (
                     <span className="block text-[12px] text-[#15803D] dark:text-emerald-400">
@@ -386,21 +347,7 @@ export default function CheckoutPage() {
                   </a>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={handleSaveShareableLink}
-                  disabled={savingLink}
-                  className="h-9 px-2.5 text-[12px] font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200 inline-flex items-center gap-1 cursor-pointer"
-                >
-                  {savingLink ? (
-                    <Loader2 className="w-3.5 h-3.5 stroke-[1.5] animate-spin" />
-                  ) : (
-                    <Link2 className="w-3.5 h-3.5 stroke-[1.5]" />
-                  )}
-                  <span>
-                    {copiedShareLink ? "Web link copied" : "Copy web link"}
-                  </span>
-                </button>
+
               </div>
             </div>
           </>

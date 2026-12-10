@@ -341,7 +341,7 @@ describe("MzansiCart Pricing Engine", () => {
     expect(text).toContain("🛒 MY GROCERY LIST (2 Stores)");
     expect(text).toContain("📍 SHOPRITE (Subtotal: R 139.00)");
     expect(text).toContain("📍 BOXER (Subtotal: R 48.00)");
-    expect(text).toContain("Total: R 187.00");
+    expect(text).toContain("Estimated total: R 187.00");
     expect(whatsappUrl.startsWith("https://wa.me/?text=")).toBe(true);
   });
 });

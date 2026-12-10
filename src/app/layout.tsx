@@ -13,11 +13,11 @@ import { BottomNav } from "@/components/bottom-nav";
 export const metadata: Metadata = {
   title: "MzansiCart — SA Grocery & Specials Comparison",
   description:
-    "Compare weekly specials across South African supermarkets, choose stores per item, and generate store-by-store checklists.",
+    "Browse dated South African grocery offers and create store-by-store shopping checklists.",
   manifest: "/manifest.webmanifest",
   icons: {
     icon: "/icon.svg",
-    apple: "/icon.svg",
+    apple: "/icon-192.png",
   },
 };
 

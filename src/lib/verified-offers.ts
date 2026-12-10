@@ -9,6 +9,7 @@ export interface VerifiedOffer {
   regions: SaRegion[];
   title: string;
   price: string;
+  priceCents: number;
   terms: string;
   start: string;
   end: string;
@@ -20,7 +21,7 @@ export const verifiedOffers: VerifiedOffer[] = [
     id: "pnp-breakfast-2026", retailer: "pick-n-pay", retailerName: "Pick n Pay",
     regions: ["Gauteng"],
     title: "Blue Ribbon white sliced bread 700g + PnP large eggs 6 pack + Clover fresh full-cream milk 2L assorted",
-    price: "All 3 for R49.99",
+    price: "All 3 for R49.99", priceCents: 4999,
     terms: "Smart Shopper online offer. Add all three eligible items; check your delivery address, stock and retailer terms.",
     start: "2026-10-07", end: "2027-01-24",
     source: "https://www.pnp.co.za/pnp-large-eggs-6-pack/p/000000000000118676_EA",
@@ -28,56 +29,38 @@ export const verifiedOffers: VerifiedOffer[] = [
   {
     id: "spar-ice-cream-2026", retailer: "spar", retailerName: "SPAR",
     regions: ["Gauteng"], title: "Country Fresh ice cream 1.8L assorted",
-    price: "Any 2 for R120", terms: "Check branch participation, stock and whether SPAR Rewards is required.",
+    price: "Any 2 for R120", priceCents: 12000, terms: "Listed by SPAR Fairlands, Gauteng. Check stock and whether SPAR Rewards is required; other branches may differ.",
     start: "2026-12-07", end: "2026-12-27",
     source: "https://www.spar.co.za/Specials-2026/Gauteng/SPAR-Fairlands-Gauteng",
   },
   {
     id: "spar-custard-2026", retailer: "spar", retailerName: "SPAR",
     regions: ["Gauteng"], title: "Ultra Mel custard 1kg",
-    price: "Any 2 for R48", terms: "Check branch participation, stock and whether SPAR Rewards is required.",
+    price: "Any 2 for R48", priceCents: 4800, terms: "Listed by SPAR Fairlands, Gauteng. Check stock and whether SPAR Rewards is required; other branches may differ.",
     start: "2026-12-07", end: "2026-12-27",
     source: "https://www.spar.co.za/Specials-2026/Gauteng",
   },
   {
-    id: "boxer-coffee-gp-2026", retailer: "boxer", retailerName: "Boxer", regions: ["Gauteng"],
-    title: "Cremora creamer 750g + Nescafé Ricoffy 250g or refill pouch 280g",
-    price: "Both for R99", terms: "Listed in the Gauteng flyer by a third-party catalogue; check participating branches, stock and terms.",
-    start: "2026-11-30", end: "2026-12-13", source: "https://my-catalogue.co.za/products/creamer?store=boxer",
-  },
-  {
-    id: "boxer-polony-gp-2026", retailer: "boxer", retailerName: "Boxer", regions: ["Gauteng"],
-    title: "Best Cook French or chicken polony 1kg + Parmalat processed cheese slices 200g assorted",
-    price: "Both for R60", terms: "Listed in the Gauteng flyer by a third-party catalogue; check participating branches, stock and terms.",
-    start: "2026-11-30", end: "2026-12-13", source: "https://my-catalogue.co.za/products/parmalat?store=boxer",
-  },
-  {
     id: "woolworths-easy-wok-gp-2026", retailer: "woolworths", retailerName: "Woolworths", regions: ["Gauteng"],
     title: "Easy wok: Bright & Crunchy 375g + fresh egg noodles 250g + Thai coconut sauce 100g",
-    price: "All 3 for R85", terms: "Sweet & sour sauce also available as an option. Check branch availability and retailer terms.",
+    price: "All 3 for R85", priceCents: 8500, terms: "Sweet & sour sauce also available as an option. Check branch availability and retailer terms.",
     start: "2026-12-07", end: "2026-12-20", source: "https://www.woolworths.co.za/images/elasticera/New_Site/Food/TDD%20GP.pdf",
   },
   {
     id: "woolworths-bulk-wok-gp-2026", retailer: "woolworths", retailerName: "Woolworths", regions: ["Gauteng"],
     title: "Bulk wok: julienne stir fry 700g + fresh egg noodles 500g + Thai coconut sauce 225g",
-    price: "All 3 for R125", terms: "Sweet & sour or peanut Asian sauce also available as options. Check branch availability and retailer terms.",
+    price: "All 3 for R125", priceCents: 12500, terms: "Sweet & sour or peanut Asian sauce also available as options. Check branch availability and retailer terms.",
     start: "2026-12-07", end: "2026-12-20", source: "https://www.woolworths.co.za/images/elasticera/New_Site/Food/TDD%20GP.pdf",
   },
   {
     id: "shoprite-coke-online-2026", retailer: "shoprite", retailerName: "Shoprite", regions: ["Gauteng"],
-    title: "Coca-Cola Original Taste Less Sugar 2L", price: "2 for R50",
+    title: "Coca-Cola Original Taste Less Sugar 2L", price: "2 for R50", priceCents: 5000,
     terms: "Online product listing; price, loyalty conditions and availability may vary by location. Check your store before buying.",
     start: "2026-12-08", end: "2026-12-27", source: "https://www.shoprite.co.za/product/coca-cola-original-taste-less-sugar-soft-drink-2l-10136669EA",
   },
   {
-    id: "makro-chicken-2026", retailer: "makro", retailerName: "Makro", regions: ["Gauteng"],
-    title: "New Era frozen chicken thighs or mixed portions 2 × 5kg", price: "2 × 5kg for R460",
-    terms: "Third-party catalogue listing; check local participation, availability and terms before buying.",
-    start: "2026-12-01", end: "2026-12-15", source: "https://www.cataloguespecials.co.za/stores/makro/specials/new-era-frozen-chicken-thighs-or-mixed-portions-offer-71864253/",
-  },
-  {
     id: "game-oats-2026", retailer: "game", retailerName: "Game", regions: ["Gauteng"],
-    title: "Bokomo oats 1kg", price: "2 for R75",
+    title: "Bokomo oats 1kg", price: "2 for R75", priceCents: 7500,
     terms: "More 4 Less online offer; check local availability and terms. No loyalty card required according to Game.",
     start: "2026-12-08", end: "2027-01-31", source: "https://www.game.co.za/event/more4less",
   },
@@ -85,7 +68,7 @@ export const verifiedOffers: VerifiedOffer[] = [
     id: "woolworths-wok-2026", retailer: "woolworths", retailerName: "Woolworths",
     regions: ["Western Cape", "Eastern Cape"],
     title: "Easy wok: Bright & Crunchy 375g + fresh egg noodles 250g + Thai coconut sauce 100g",
-    price: "All 3 for R85", terms: "Sweet & sour sauce also available as an option. Subject to availability; check retailer terms.",
+    price: "All 3 for R85", priceCents: 8500, terms: "Sweet & sour sauce also available as an option. Subject to availability; check retailer terms.",
     start: "2026-12-07", end: "2026-12-20",
     source: "https://www.woolworths.co.za/images/elasticera/New_Site/Food/TDD%20WC.pdf",
   },

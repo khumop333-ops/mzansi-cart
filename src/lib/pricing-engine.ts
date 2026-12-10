@@ -796,7 +796,7 @@ export function formatStoreListsForWhatsApp(
 
     for (const item of list.items) {
       const promoSuffix = item.isSpecial
-        ? ` (${item.promoApplied ? item.promoApplied.toUpperCase() : "SPECIAL"})`
+        ? ` (${item.promoApplied ? item.promoApplied : "SPECIAL"})`
         : "";
       const packInName = item.name
         .toLowerCase()
@@ -815,7 +815,7 @@ export function formatStoreListsForWhatsApp(
     lines.push("");
   }
 
-  lines.push(`Total: ${formatZar(plan.assignedTrolleyTotalCents)}`);
+  lines.push(`Estimated total: ${formatZar(plan.assignedTrolleyTotalCents)}. Confirm offer terms and availability with the retailer.`);
   if (plan.assignedTrolleySavingsVsRegularCents > 0) {
     lines.push(
       `Saved on specials: ${formatZar(

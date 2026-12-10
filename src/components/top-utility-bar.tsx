@@ -66,8 +66,6 @@ export function TopUtilityBar() {
               { href: "/", label: "Specials" },
               { href: "/checkout", label: "Store Lists" },
               { href: "/wallet", label: "Wallet" },
-              { href: "/submit", label: "Submit" },
-              { href: "/admin", label: "Admin" },
             ].map((link) => {
               const active = pathname === link.href;
               return (

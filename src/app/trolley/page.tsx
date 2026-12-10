@@ -20,21 +20,21 @@ export default function TrolleyPage() {
     trolley,
     availableStores,
     activeLoyaltyCards,
+    region,
     hydrated,
     incrementItem,
     decrementItem,
     removeFromTrolley,
     setItemStoreChoice,
-    autoPickCheapestForAll,
-    replaceTrolley,
     clearTrolley,
     setStoresModalOpen,
   } = useShopper();
 
+  const [refreshTick, setRefreshTick] = useState(0);
+  useEffect(() => { const timer = setInterval(() => setRefreshTick(v => v + 1), 60_000); return () => clearInterval(timer); }, []);
   const [plan, setPlan] = useState<StoreCheckoutPlan | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
-  const [loadingSample, setLoadingSample] = useState<boolean>(false);
-  const [showComparison, setShowComparison] = useState<boolean>(false);
+  const [calculationError, setCalculationError] = useState(false);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -45,6 +45,8 @@ export default function TrolleyPage() {
 
     const controller = new AbortController();
     setLoading(true);
+    setCalculationError(false);
+    setPlan(null);
 
     fetch("/api/trolley/checkout", {
       method: "POST",
@@ -53,6 +55,7 @@ export default function TrolleyPage() {
         items: trolley,
         availableRetailerSlugs: availableStores,
         activeLoyaltyCards,
+        region,
       }),
       signal: controller.signal,
     })
@@ -63,6 +66,7 @@ export default function TrolleyPage() {
       .catch((err) => {
         if (err?.name !== "AbortError") {
           console.error("Failed to calculate trolley plan", err);
+          setCalculationError(true);
         }
       })
       .finally(() => {
@@ -72,34 +76,8 @@ export default function TrolleyPage() {
       });
 
     return () => controller.abort();
-  }, [hydrated, trolley, availableStores, activeLoyaltyCards]);
+  }, [hydrated, trolley, availableStores, activeLoyaltyCards, region, refreshTick]);
 
-  const handleLoadSampleTrolley = async () => {
-    setLoadingSample(true);
-    try {
-      const res = await fetch("/api/baskets/month-end-mzansi");
-      if (res.ok) {
-        const data = (await res.json()) as {
-          basket: { availableRetailerSlugs: string[] };
-          rawItems: {
-            productId: string;
-            quantity: number;
-            selectedRetailerSlug: string | null;
-          }[];
-        };
-        replaceTrolley(
-          data.rawItems.map((i) => ({
-            productId: i.productId,
-            quantity: i.quantity,
-            selectedRetailerSlug: i.selectedRetailerSlug,
-          })),
-          data.basket.availableRetailerSlugs
-        );
-      }
-    } finally {
-      setLoadingSample(false);
-    }
-  };
 
   return (
     <div className="max-w-3xl mx-auto px-4 pt-6 pb-36 md:pb-28 space-y-5">
@@ -118,13 +96,7 @@ export default function TrolleyPage() {
 
         {trolley.length > 0 && (
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={autoPickCheapestForAll}
-              className="h-8 px-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] hover:border-zinc-300 dark:hover:border-zinc-700 text-[12px] font-medium text-zinc-700 dark:text-zinc-300 cursor-pointer"
-            >
-              Auto-pick cheapest
-            </button>
+
             <button
               type="button"
               onClick={clearTrolley}
@@ -138,6 +110,8 @@ export default function TrolleyPage() {
         )}
       </div>
 
+      {calculationError && trolley.length > 0 && <p role="alert" className="rounded-xl border border-amber-300 p-4 text-sm">Could not update the list. Please check your connection and reload; no total is available.</p>}
+
       {/* Empty State */}
       {trolley.length === 0 ? (
         <div className="rounded-xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 p-10 text-center space-y-4">
@@ -147,7 +121,7 @@ export default function TrolleyPage() {
               Your trolley is empty
             </h2>
             <p className="text-[13px] text-zinc-500 dark:text-zinc-400">
-              Add groceries to compare prices per store.
+              Add a complete offer to build your shopping list.
             </p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
@@ -157,17 +131,7 @@ export default function TrolleyPage() {
             >
               Browse Specials
             </Link>
-            <button
-              type="button"
-              onClick={handleLoadSampleTrolley}
-              disabled={loadingSample}
-              className="h-9 px-4 rounded-lg border border-zinc-200 dark:border-zinc-800 text-[13px] font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 inline-flex items-center gap-1.5 cursor-pointer"
-            >
-              {loadingSample && (
-                <Loader2 className="w-3.5 h-3.5 stroke-[1.5] animate-spin" />
-              )}
-              <span>Load sample list</span>
-            </button>
+
           </div>
         </div>
       ) : (
@@ -196,12 +160,8 @@ export default function TrolleyPage() {
                   >
                     {/* Left: Product Name + Pack Size */}
                     <div className="min-w-0 flex-1">
-                      <Link
-                        href={`/product/${assigned.product.id}`}
-                        className="text-[15px] font-medium text-zinc-900 dark:text-zinc-100 hover:text-[#15803D] dark:hover:text-emerald-400 leading-snug block truncate"
-                      >
-                        {assigned.product.canonicalName}
-                      </Link>
+                      <p className="text-[15px] font-medium text-zinc-900 dark:text-zinc-100 leading-snug">{assigned.product.canonicalName}</p>
+                      <p className="text-xs text-zinc-500">{assigned.promoApplied}</p>
                       <div className="mt-0.5 flex items-center gap-2 text-[13px] text-zinc-500 dark:text-zinc-400 tabular-nums">
                         <span>{assigned.product.packSize}</span>
                         <span>·</span>
@@ -285,65 +245,9 @@ export default function TrolleyPage() {
             </div>
           )}
 
-          {/* Unstocked Notice */}
-          {plan && plan.unfulfilledItems.length > 0 && (
-            <div className="rounded-xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 px-4 py-3 flex items-center justify-between gap-3 text-[12px] text-zinc-600 dark:text-zinc-400">
-              <span>
-                {plan.unfulfilledItems.length} item(s) unavailable in your
-                selected stores.
-              </span>
-              <button
-                type="button"
-                onClick={() => setStoresModalOpen(true)}
-                className="font-medium text-zinc-900 dark:text-zinc-100 underline underline-offset-4 cursor-pointer shrink-0"
-              >
-                Edit stores
-              </button>
-            </div>
-          )}
+          {plan && plan.unfulfilledItems.length > 0 && <div className="rounded-xl border border-amber-300 p-4 space-y-2 text-sm"><p>These items are unavailable, expired, or outside your selected region or stores. They are excluded from totals.</p>{plan.unfulfilledItems.map(item => <div key={item.id} className="flex justify-between gap-3"><span>{item.canonicalName}</span><button className="underline" onClick={() => removeFromTrolley(item.id)}>Remove</button></div>)}<button onClick={() => setStoresModalOpen(true)} className="underline">Edit stores</button></div>}
 
-          {/* Subtle Progressive Disclosure Store Breakdown / Single-Store Check */}
-          {plan && plan.singleStoreTotals.length > 0 && (
-            <div className="pt-1">
-              <button
-                type="button"
-                onClick={() => setShowComparison((v) => !v)}
-                className="text-[12px] text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 underline underline-offset-4 decoration-zinc-300 dark:decoration-zinc-700 cursor-pointer"
-              >
-                {showComparison
-                  ? "Hide single-store comparison"
-                  : `Compare single-store totals (${plan.storeLists.length} stores active)`}
-              </button>
 
-              {showComparison && (
-                <div className="mt-2.5 rounded-xl bg-white dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 p-3.5 space-y-2 text-[12px] tabular-nums">
-                  {plan.singleStoreTotals.slice(0, 5).map((single) => (
-                    <div
-                      key={single.retailer.slug}
-                      className="flex items-center justify-between text-zinc-600 dark:text-zinc-400"
-                    >
-                      <span className="inline-flex items-center gap-2">
-                        <span
-                          className="w-2 h-2 rounded-full"
-                          style={{ backgroundColor: single.retailer.brandColor }}
-                        />
-                        <span>All at {single.retailer.name}</span>
-                        {!single.canFulfillAll && (
-                          <span className="text-[11px] text-zinc-400">
-                            ({single.coveredItemsCount}/
-                            {single.coveredItemsCount + single.missingItemsCount})
-                          </span>
-                        )}
-                      </span>
-                      <span className="font-medium text-zinc-900 dark:text-zinc-100">
-                        {formatZar(single.totalCents)}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
         </div>
       )}
 
@@ -353,7 +257,7 @@ export default function TrolleyPage() {
           <div className="max-w-3xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
             <div className="tabular-nums">
               <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
-                Total ({plan.storeLists.length}{" "}
+                Estimated total ({plan.storeLists.length}{" "}
                 {plan.storeLists.length === 1 ? "store" : "stores"})
                 {plan.assignedTrolleySavingsVsRegularCents > 0 && (
                   <span className="text-[#15803D] dark:text-emerald-400 ml-1.5">
