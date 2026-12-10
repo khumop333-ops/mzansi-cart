@@ -4,8 +4,8 @@ import { checkPriceAlertsJob } from "@/jobs/check-price-alerts";
 import { expireSpecialsJob } from "@/jobs/expire-specials";
 
 export const mzansiInngestFunctions = [
-  ingestRetailerCatalogJob,
-  parseWeeklyLeafletOcrJob,
-  checkPriceAlertsJob,
+  // Disabled: scraper uses fixtures and fabricated expiry dates.
+  // Disabled: OCR fallback generates example prices.
+  // Disabled until price provenance is trustworthy.
   expireSpecialsJob,
 ];

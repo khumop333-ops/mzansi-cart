@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { SA_REGIONS } from "@/lib/constants";
 import { computeTrolleyCheckout } from "@/lib/catalog-queries";
 
 const CheckoutBodySchema = z.object({
@@ -14,6 +15,7 @@ const CheckoutBodySchema = z.object({
     .max(200),
   availableRetailerSlugs: z.array(z.string()).default([]),
   activeLoyaltyCards: z.array(z.string()).default([]),
+  region: z.enum(SA_REGIONS as unknown as [string, ...string[]]).default("Gauteng"),
   shareUrl: z.string().url().optional(),
 });
 
@@ -36,6 +38,6 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const result = await computeTrolleyCheckout(parsed.data);
+  const result = await computeTrolleyCheckout({ ...parsed.data, region: parsed.data.region as never });
   return NextResponse.json(result);
 }

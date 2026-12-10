@@ -7,6 +7,7 @@ import {
   ClipboardCheck,
   CreditCard,
   Percent,
+  Wine,
   PlusCircle,
   ShoppingCart,
 } from "lucide-react";
@@ -23,6 +24,12 @@ export function BottomNav() {
       label: "Specials",
       icon: Percent,
       active: pathname === "/",
+    },
+    {
+      href: "/liquor",
+      label: "Liquor 18+",
+      icon: Wine,
+      active: pathname === "/liquor",
     },
     {
       href: "/trolley",
@@ -42,12 +49,6 @@ export function BottomNav() {
       label: "Wallet",
       icon: CreditCard,
       active: pathname === "/wallet",
-    },
-    {
-      href: "/submit",
-      label: "Submit",
-      icon: PlusCircle,
-      active: pathname === "/submit",
     },
   ];
 

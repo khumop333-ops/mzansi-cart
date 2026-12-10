@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { auth } from "@/auth";
 import { z } from "zod";
 import { runRetailerCatalogIngestion } from "@/jobs/ingest-retailer-catalog";
 import { runWeeklyLeafletOcrPipeline } from "@/jobs/parse-weekly-leaflet-ocr";
@@ -22,6 +23,11 @@ const TriggerJobSchema = z.discriminatedUnion("job", [
 ]);
 
 export async function POST(request: NextRequest) {
+  const configuredKey = process.env.ADMIN_API_KEY?.trim();
+  // Existing sessions may have been issued by the former impersonable login.
+  if (!(configuredKey && request.headers.get("x-admin-key") === configuredKey)) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
   let rawJson: unknown;
   try {
     rawJson = await request.json();
@@ -38,18 +44,12 @@ export async function POST(request: NextRequest) {
   }
 
   if (parsed.data.job === "ingest-retailer-catalog") {
-    const result = await runRetailerCatalogIngestion(parsed.data.retailerSlug);
-    return NextResponse.json({ ok: true, result });
+    return NextResponse.json({ error: "Ingestion disabled until a verified regional feed is available" }, { status: 503 });
   }
 
   if (parsed.data.job === "parse-weekly-leaflet-ocr") {
-    const result = await runWeeklyLeafletOcrPipeline({
-      retailerSlug: parsed.data.retailerSlug,
-      flyerImageUrl: parsed.data.flyerImageUrl,
-    });
-    return NextResponse.json({ ok: true, result });
+    return NextResponse.json({ error: "OCR ingestion disabled until verified extraction is available" }, { status: 503 });
   }
 
-  const result = await runPriceAlertSweep();
-  return NextResponse.json({ ok: true, result });
+  return NextResponse.json({ error: "Price alerts disabled until verified prices are available" }, { status: 503 });
 }

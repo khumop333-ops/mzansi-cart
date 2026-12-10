@@ -64,10 +64,9 @@ export function TopUtilityBar() {
           <nav className="hidden md:flex items-center gap-1 text-[13px]">
             {[
               { href: "/", label: "Specials" },
+              { href: "/liquor", label: "Liquor 18+" },
               { href: "/checkout", label: "Store Lists" },
               { href: "/wallet", label: "Wallet" },
-              { href: "/submit", label: "Submit" },
-              { href: "/admin", label: "Admin" },
             ].map((link) => {
               const active = pathname === link.href;
               return (

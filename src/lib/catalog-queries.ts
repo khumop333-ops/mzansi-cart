@@ -54,91 +54,14 @@ async function loadFullHydratedCatalog(): Promise<{
     isAgeRestricted: boolean;
   }[];
 }> {
-  return withCache("full-catalog-bundle", 45, async () => {
-    const db = await getDb();
-
-    const [allRetailers, allAisles, allProducts, allPrices] = await Promise.all(
-      [
-        db.select().from(retailers).orderBy(asc(retailers.id)),
-        db.select().from(aisles).orderBy(asc(aisles.sortOrder)),
-        db.select().from(products),
-        db.select().from(storePrices),
-      ]
-    );
-
-    const retailerMap = new Map<number, RetailerInfo>(
-      allRetailers.map((r) => [
-        r.id,
-        {
-          id: r.id,
-          slug: r.slug,
-          name: r.name,
-          brandColor: r.brandColor,
-          loyaltyProgramName: r.loyaltyProgramName,
-          hasLiquorStore: r.hasLiquorStore,
-          logoUrl: r.logoUrl,
-        },
-      ])
-    );
-
-    const aisleMap = new Map(allAisles.map((a) => [a.id, a]));
-    const pricesByProduct = new Map<string, StorePriceInput[]>();
-
-    for (const sp of allPrices) {
-      const retailer = retailerMap.get(sp.retailerId);
-      if (!retailer) continue;
-
-      const list = pricesByProduct.get(sp.productId) ?? [];
-      list.push({
-        id: sp.id,
-        productId: sp.productId,
-        retailerId: sp.retailerId,
-        retailer,
-        regularPriceCents: sp.regularPriceCents,
-        currentPriceCents: sp.currentPriceCents,
-        loyaltyPriceCents: sp.loyaltyPriceCents,
-        isOnSpecial: sp.isOnSpecial,
-        discountPercent: sp.discountPercent,
-        multiBuyRule: sp.multiBuyRule,
-        specialTag: sp.specialTag,
-        validFrom: sp.validFrom,
-        validUntil: sp.validUntil,
-        sourceType: sp.sourceType,
-        inStock: sp.inStock,
-      });
-      pricesByProduct.set(sp.productId, list);
-    }
-
-    const entries: HydratedCatalogEntry[] = [];
-    for (const p of allProducts) {
-      const aisle = aisleMap.get(p.aisleId);
-      if (!aisle) continue;
-
-      entries.push({
-        product: {
-          id: p.id,
-          barcode: p.barcode,
-          canonicalName: p.canonicalName,
-          brand: p.brand,
-          packSize: p.packSize,
-          unitQuantity: p.unitQuantity,
-          unitType: p.unitType,
-          aisleId: p.aisleId,
-          aisleSlug: aisle.slug,
-          aisleName: aisle.name,
-          imageUrl: p.imageUrl,
-          isCombo: p.isCombo,
-        },
-        storePrices: pricesByProduct.get(p.id) ?? [],
-      });
-    }
-
-    return {
-      entries,
-      retailers: Array.from(retailerMap.values()),
-      aisles: allAisles,
-    };
-  });
+  // Legacy storePrices contain demo and unverified data with no regional scope.
+  // Fail closed until a verified regional feed and explicit provenance exist.
+  const { RETAILER_CATALOG, AISLE_DEFINITIONS } = await import("@/lib/constants");
+  return {
+    entries: [],
+    retailers: RETAILER_CATALOG.map((r, i) => ({ id: i + 1, slug: r.slug, name: r.name, brandColor: r.brandColor, loyaltyProgramName: r.loyaltyProgramName, hasLiquorStore: r.hasLiquorStore })),
+    aisles: AISLE_DEFINITIONS.map((a, i) => ({ id: i + 1, slug: a.slug, name: a.name, iconKey: a.iconKey, sortOrder: a.sortOrder, isAgeRestricted: a.isAgeRestricted })),
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -159,30 +82,8 @@ export async function getStorefrontMetadata(region: SaRegion = "Gauteng"): Promi
   flyers: (FlyerSpecial & { retailer: RetailerInfo })[];
 }> {
   const catalog = await loadFullHydratedCatalog();
-  const db = await getDb();
-
-  const rawFlyers = await db
-    .select()
-    .from(flyersAndSpecials)
-    .where(
-      and(
-        eq(flyersAndSpecials.status, "published"),
-        or(
-          eq(flyersAndSpecials.region, region),
-          eq(flyersAndSpecials.region, "National")
-        )
-      )
-    )
-    .orderBy(asc(flyersAndSpecials.validUntil));
-
-  const retailerById = new Map(catalog.retailers.map((r) => [r.id, r]));
-  const flyers = rawFlyers
-    .map((f) => {
-      const r = retailerById.get(f.retailerId);
-      if (!r) return null;
-      return { ...f, retailer: r };
-    })
-    .filter((f): f is FlyerSpecial & { retailer: RetailerInfo } => f !== null);
+  // Legacy flyers may be synthetic or expired. Do not publish them.
+  const flyers: (FlyerSpecial & { retailer: RetailerInfo })[] = [];
 
   const countsByAisle = new Map<string, number>();
   for (const entry of catalog.entries) {
@@ -429,25 +330,19 @@ export async function computeTrolleyCheckout(input: {
   availableRetailerSlugs: string[];
   activeLoyaltyCards: string[];
   shareUrl?: string;
+  region?: SaRegion;
 }): Promise<{
   plan: StoreCheckoutPlan;
   whatsappText: string;
   whatsappUrl: string;
 }> {
-  const catalog = await loadFullHydratedCatalog();
-  const entryMap = new Map(catalog.entries.map((e) => [e.product.id, e]));
-
-  const lines: TrolleyLineInput[] = [];
-  for (const reqItem of input.items) {
-    const entry = entryMap.get(reqItem.productId);
-    if (!entry) continue;
-    lines.push({
-      product: entry.product,
-      storePrices: entry.storePrices,
-      quantity: reqItem.quantity,
-      selectedRetailerSlug: reqItem.selectedRetailerSlug ?? null,
-    });
-  }
+  const { offerToTrolleyLine } = await import("@/lib/offer-trolley");
+  const lines: TrolleyLineInput[] = input.items.map((item) =>
+    (() => {
+      const line = offerToTrolleyLine(item, input.region ?? "Gauteng", new Date());
+      return input.availableRetailerSlugs.length ? line : { ...line, storePrices: [] };
+    })()
+  );
 
   const plan = buildStoreCheckoutPlan(
     lines,
@@ -459,11 +354,12 @@ export async function computeTrolleyCheckout(input: {
     shareUrl: input.shareUrl,
   });
 
-  return {
-    plan,
-    whatsappText: formatted.text,
-    whatsappUrl: formatted.whatsappUrl,
-  };
+  const unavailable = plan.unfulfilledItems.length
+    ? `\n\nUnavailable or expired (not included in total):\n${plan.unfulfilledItems.map((item) => `• ${item.canonicalName}`).join("\n")}`
+    : "";
+  const text = formatted.text + unavailable;
+  return { plan, whatsappText: text, whatsappUrl: `https://wa.me/?text=${encodeURIComponent(text)}` };
+
 }
 
 // ---------------------------------------------------------------------------
@@ -480,44 +376,7 @@ export async function createSavedBasket(input: {
     selectedRetailerSlug?: string | null;
   }[];
 }): Promise<{ id: string; shareToken: string }> {
-  const db = await getDb();
-  const suffix = crypto.randomBytes(4).toString("hex");
-  const slugBase = input.name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "")
-    .slice(0, 24);
-  const shareToken = `${slugBase || "mzansi-trolley"}-${suffix}`;
-
-  const [createdBasket] = await db
-    .insert(savedBaskets)
-    .values({
-      userId: input.userId ?? null,
-      name: input.name.trim() || "My Mzansi Trolley",
-      availableRetailerSlugs: input.availableRetailerSlugs,
-      shareToken,
-    })
-    .returning();
-
-  if (!createdBasket) {
-    throw new Error("Failed to create saved basket");
-  }
-
-  if (input.items.length > 0) {
-    await db.insert(basketItems).values(
-      input.items.map((item) => ({
-        basketId: createdBasket.id,
-        productId: item.productId,
-        selectedRetailerSlug: item.selectedRetailerSlug ?? null,
-        quantity: Math.max(1, Math.floor(item.quantity)),
-      }))
-    );
-  }
-
-  return {
-    id: createdBasket.id,
-    shareToken: createdBasket.shareToken,
-  };
+  throw new Error("Shareable links are unavailable until verified offers can be stored safely.");
 }
 
 export async function getSavedBasketByToken(
@@ -530,6 +389,7 @@ export async function getSavedBasketByToken(
     "SPAR Rewards",
   ]
 ) {
+  if (shareToken === "month-end-mzansi") return null;
   const db = await getDb();
   const [basket] = await db
     .select()
